@@ -18,7 +18,7 @@
                 inlineMath: [['$', '$'], ['\\(', '\\)']]
             },
             startup: {
-                typeset: false // We will manually typeset to handle tab switching
+                typeset: true // typeset on load (MathJax loads async, after DOMContentLoaded); tab switches re-typeset
             }
         };
     </script>

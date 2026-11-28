@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STA 6222: Introduction to Disease Transmission Modelling</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- MathJax for Formula Rendering -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            startup: { typeset: true } // typeset on load; tab switches re-typeset
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: white; border: 2px solid currentColor; cursor: pointer; margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #cbd5e1; border-radius: 2px; }
+        input[type=range]:focus { outline: none; }
+
+        .prose h1 { font-size: 1.875rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .prose h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: 1rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: 700; color: #334155; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .prose p { margin-bottom: 1rem; color: #475569; line-height: 1.6; }
+        .prose ul { list-style-type: none; padding-left: 0; margin-bottom: 1rem; }
+        .prose li { margin-bottom: 0.5rem; }
+        .prose strong { color: #0f172a; font-weight: 600; }
+        .prose table { width: 100%; font-size: 0.875rem; margin-bottom: 1.5rem; border-collapse: collapse; }
+        .prose th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
+        .prose td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: top; }
+        .callout { background-color: #f1f5f9; border-left: 4px solid #3b82f6; padding: 1rem; margin: 1.5rem 0; border-radius: 0 0.5rem 0.5rem 0; }
+        .checklist-item { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .checklist-item i { color: #16a34a; margin-top: 0.25rem; flex-shrink: 0; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium pr-4 border-r border-slate-700">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Portal
+                    </a>
+                    <div class="font-bold text-xl tracking-tight text-blue-400">STA 6222</div>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="switchTab('guide')" id="btn-guide" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 bg-slate-800 text-white">
+                        <i data-lucide="book" class="w-4 h-4"></i> <span class="hidden sm:inline">Study Guide</span>
+                    </button>
+                    <button onclick="switchTab('simulator')" id="btn-simulator" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="activity" class="w-4 h-4"></i> <span class="hidden sm:inline">Lab Simulator</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="btn-quiz" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> <span class="hidden sm:inline">Quiz</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- TAB 1: STUDY GUIDE -->
+            <div id="tab-guide" class="tab-content active">
+                <div class="max-w-4xl mx-auto bg-white p-6 md:p-12 rounded-xl shadow-sm border border-slate-200 prose">
+                    <h1>Introduction to Disease Transmission Modelling</h1>
+                    <div class="text-slate-500 mb-8 pb-8 border-b border-slate-100">
+                        Week 1 Study Guide | STA 6222 | Dr. Moses Ndiritu
+                        <a href="Lecture_01_Introduction_to_Disease_Transmission_Modelling.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
+                    </div>
+
+                    <h2>1. What Is a Model?</h2>
+                    <p>A <strong>model</strong> is a simplified representation of reality, designed to answer a specific question. It is judged by whether it is fit for its purpose, not by how realistic it is. As Box (1976) put it, since all models are wrong, we must be alert to what is <em>importantly</em> wrong.</p>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-blue-800 mb-1">Why Epidemics Need Special Models</h4>
+                        <p class="text-blue-700 text-sm m-0">
+                            Outcomes are <strong>dependent</strong>: my risk depends on how many of my contacts are infected, so i.i.d. methods break down. Epidemics have <strong>feedback</strong>: infection depletes the susceptibles that fuel it. And we usually <strong>cannot experiment</strong>: models let us run counterfactuals.
+                        </p>
+                    </div>
+
+                    <h3>Why We Model Disease</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Predict</strong><p class="text-sm text-slate-600 mt-1 mb-0">Trajectory, peak timing and size, health-service demand.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Evaluate interventions</strong><p class="text-sm text-slate-600 mt-1 mb-0">Vaccines, treatment, vector control, distancing, compared before they are used.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Estimate parameters</strong><p class="text-sm text-slate-600 mt-1 mb-0">Quantities we cannot observe directly, such as $R_0$ and the infectious period.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Guide policy</strong><p class="text-sm text-slate-600 mt-1 mb-0">Turn scattered evidence into a clear argument for decision-makers.</p></div>
+                    </div>
+
+                    <h3>A Taxonomy of Models</h3>
+                    <table>
+                        <tr><th>Dimension</th><th>One end</th><th>Other end</th></tr>
+                        <tr><td>Basis</td><td>Mechanistic (built from transmission, e.g. SIR)</td><td>Phenomenological (fits the shape of the data)</td></tr>
+                        <tr><td>Randomness</td><td>Deterministic (ODEs)</td><td>Stochastic (branching processes, Markov chains)</td></tr>
+                        <tr><td>Population</td><td>Compartmental, homogeneous mixing</td><td>Individual-based or network</td></tr>
+                        <tr><td>Time</td><td>Discrete (generations)</td><td>Continuous</td></tr>
+                    </table>
+
+                    <h2>2. Key Epidemiological Quantities</h2>
+                    <ul class="space-y-4">
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Latent / incubation periods:</strong> infection to becoming infectious, and infection to symptoms. If the latent period is shorter than the incubation period, people can transmit before symptoms appear.</li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Generation interval / serial interval:</strong> infection-to-infection time (drives growth, rarely observed), and symptom-to-symptom time (observable).</li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$R_0$ (basic reproduction number):</strong> expected secondary infections from one typical case in a <em>fully susceptible</em> population.
+                            <br><span class="text-sm text-slate-500">$R_0 = c \times p \times D$: contacts per day $\times$ probability of transmission per contact $\times$ mean infectious duration. $R_t$ is the same quantity at time $t$.</span></li>
+                    </ul>
+
+                    <h2>3. Transmission Chains: Deterministic</h2>
+                    <p>If every case infects exactly $R$ others, generation $n$ has $Z_n = R^n$ cases and the cumulative total is $\frac{R^{n+1}-1}{R-1}$. With $R=2$: $1, 2, 4, 8, \ldots$. With generation time $T_g$, growth is $e^{rt}$ with</p>
+                    <div class="text-center text-lg font-bold mb-6">$$r = \frac{\ln R}{T_g}, \qquad T_d = \frac{\ln 2}{r}$$</div>
+
+                    <h2>4. Transmission Chains: Stochastic (Branching Processes)</h2>
+                    <p>In the lecture's coin game, each case has two contacts and infects each one with probability $\tfrac12$, so offspring $\xi \sim \text{Bin}(2, \tfrac12)$. In a <strong>Galton–Watson process</strong> $Z_{n+1} = \sum_{i=1}^{Z_n} \xi_{n,i}$, with pgf $G(s) = \mathbb{E}\, s^{\xi}$.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="border border-slate-200 p-5 rounded-lg">
+                            <h3 style="margin-top:0; color: #2563eb;">Moments</h3>
+                            <p class="text-sm text-slate-600 mb-2">The mean follows the deterministic chain, but the spread is as large as the mean.</p>
+                            <div class="bg-slate-50 p-2 rounded text-center">$$\mathbb{E} Z_n = R^n$$</div>
+                        </div>
+                        <div class="border border-slate-200 p-5 rounded-lg">
+                            <h3 style="margin-top:0; color: #9333ea;">Extinction Theorem</h3>
+                            <p class="text-sm text-slate-600 mb-2">$q$ is the smallest root of $s = G(s)$. $q = 1$ if $R \le 1$, and $q &lt; 1$ if $R &gt; 1$.</p>
+                            <div class="bg-slate-50 p-2 rounded text-center">$$q = G(q)$$</div>
+                        </div>
+                    </div>
+                    <table>
+                        <tr><th>Offspring</th><th>pgf $G(s)$</th><th>Extinction $q$ ($R&gt;1$)</th></tr>
+                        <tr><td>Bin$(2,p)$, $R=2p$</td><td>$(1-p+ps)^2$</td><td>$((1-p)/p)^2$</td></tr>
+                        <tr><td>Poisson$(R)$</td><td>$e^{-R(1-s)}$</td><td>solves $q = e^{-R(1-q)}$</td></tr>
+                        <tr><td>Geometric, mean $R$</td><td>$1/(1+R(1-s))$</td><td>$1/R$</td></tr>
+                    </table>
+                    <div class="callout">
+                        <strong>The coin game is critical ($R = 1$).</strong> Every chain eventually dies out: $P(\text{extinct by gen } 1, 2, 3) = 0.25,\ 0.39,\ 0.48, \ldots \to 1$. Yet $\mathbb{E} Z_n = 1$ for every $n$, and the expected total size is infinite, because the rare survivors are huge. In 20,000 simulations the median outbreak had 4 cases, but 11% exceeded 100. Try it in the Lab Simulator.
+                    </div>
+
+                    <h2>5. The Deterministic SIR Model (Kermack–McKendrick, 1927)</h2>
+                    <div class="text-center text-lg mb-4">
+                        $$\frac{dS}{dt} = -\beta\frac{SI}{N}, \quad \frac{dI}{dt} = \beta\frac{SI}{N} - \gamma I, \quad \frac{dR}{dt} = \gamma I$$
+                    </div>
+                    <p>Assumptions: closed population, homogeneous mixing, an exponential infectious period with mean $1/\gamma$, and permanent immunity.</p>
+                    <ul class="space-y-4">
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$R_0 = \beta / \gamma$</strong>, and $R_t = R_0 S(t)/N$. <span class="text-sm text-slate-500">Threshold: $I$ grows iff $R_0 S/N &gt; 1$, and it peaks when $S = N/R_0$.</span></li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Early growth:</strong> $r = \gamma(R_0 - 1)$, so $R_0 = 1 + r/\gamma$.</li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Final size:</strong> $1 - z = e^{-R_0 z}$. <span class="text-sm text-slate-500">This has a positive root iff $R_0 &gt; 1$; for $R_0 = 3$, $z = 0.94$.</span></li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Peak:</strong> $I_{\max} \approx N\left(1 - \frac{1+\ln R_0}{R_0}\right)$. <strong>Herd immunity threshold:</strong> $1 - 1/R_0$.</li>
+                    </ul>
+
+                    <h2>6. The Stochastic SIR Model</h2>
+                    <p>A continuous-time Markov chain: infection $(S,I)\to(S-1,I+1)$ at rate $\beta SI/N$; recovery $(S,I)\to(S,I-1)$ at rate $\gamma I$. It is simulated exactly with <strong>Gillespie's algorithm</strong>: draw $\tau \sim \text{Exp}(a_1 + a_2)$, then choose the event in proportion to its rate.</p>
+                    <p>Early on, each case infects a <strong>geometric</strong> number of people with mean $R_0$, so $q = 1/R_0$. This gives Whittle's threshold theorem:</p>
+                    <div class="text-center text-lg font-bold mb-4">$$P(\text{major outbreak}) \approx 1 - \left(\frac{1}{R_0}\right)^{I_0}$$</div>
+                    <div class="callout">
+                        <strong>The ODE is a law of large numbers</strong> (Kurtz, 1970). It describes a <em>major</em> outbreak in a large population, not the average over all outbreaks. The final-size distribution is <strong>bimodal</strong>: with $R_0 = 3$, about one third of runs fizzle out and two thirds infect about 94%. The mean of the two lies where almost no outbreaks end up.
+                    </div>
+
+                    <h2>7. Choosing a Model</h2>
+                    <table>
+                        <tr><th></th><th>Deterministic</th><th>Stochastic</th></tr>
+                        <tr><td>Output</td><td>One trajectory</td><td>Distribution of trajectories</td></tr>
+                        <tr><td>Best for</td><td>Large populations, main epidemic body, scenarios</td><td>Small populations, early phase, elimination, outbreak risk</td></tr>
+                        <tr><td>Strength</td><td>Analytical results, cheap, interpretable</td><td>Captures chance and extinction; gives likelihoods</td></tr>
+                        <tr><td>Limitation</td><td>No extinction; fractional people</td><td>More computation; harder to communicate</td></tr>
+                    </table>
+                    <p><strong>Rule of thumb:</strong> use a stochastic model when the outcome depends on small numbers.</p>
+
+                    <h2 class="border-t border-slate-200 pt-8 mt-8">Exam Checklist</h2>
+                    <div class="bg-green-50 border border-green-100 p-6 rounded-xl">
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you classify a model as mechanistic or phenomenological, deterministic or stochastic, compartmental or individual-based?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you define $R_0$, $R_t$, and the generation and serial intervals?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you find the extinction probability of a branching process from its pgf?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you derive the SIR threshold, early growth rate and final-size relation?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you explain why a major outbreak happens with probability about $1 - (1/R_0)^{I_0}$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you argue which model suits a given public-health question?</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LAB SIMULATOR -->
+            <div id="tab-simulator" class="tab-content">
+                <div class="flex justify-center mb-6">
+                    <div class="flex bg-slate-200 p-1 rounded-lg">
+                        <button onclick="setSimMode('tree')" id="btn-mode-tree" class="px-4 py-2 text-sm rounded-md transition-all">Transmission Tree</button>
+                        <button onclick="setSimMode('sir')" id="btn-mode-sir" class="px-4 py-2 text-sm rounded-md transition-all">Deterministic vs Stochastic SIR</button>
+                    </div>
+                </div>
+
+                <!-- MODE A: TRANSMISSION TREE -->
+                <div id="sim-tree" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-1 space-y-6">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="p-1 bg-blue-100 rounded text-blue-600"><i data-lucide="git-branch" class="w-4 h-4"></i></span>
+                            The Coin Game
+                        </h3>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-contacts" class="text-sm font-medium text-slate-700">Contacts per case ($n$)</label>
+                                <span id="val-contacts" class="text-sm font-bold text-blue-600 bg-blue-50 px-2 rounded">2</span>
+                            </div>
+                            <input type="range" id="input-contacts" min="1" max="3" step="1" value="2" class="w-full text-blue-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-p" class="text-sm font-medium text-slate-700">P(transmission per contact) ($p$)</label>
+                                <span id="val-p" class="text-sm font-bold text-green-600 bg-green-50 px-2 rounded">0.50</span>
+                            </div>
+                            <input type="range" id="input-p" min="0.05" max="1" step="0.05" value="0.5" class="w-full text-green-600">
+                            <p class="text-xs text-slate-500 mt-1">$p = 1$ gives the deterministic chain; $p = 0.5$ is the coin toss.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="runOneTree()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg flex items-center justify-center gap-2"><i data-lucide="play" class="w-4 h-4"></i> Toss coins</button>
+                            <button onclick="runManyTrees()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium py-2 rounded-lg flex items-center justify-center gap-2"><i data-lucide="layers" class="w-4 h-4"></i> Run 5,000</button>
+                        </div>
+                        <div class="pt-6 border-t border-slate-100">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wide mb-4">Theory</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100">
+                                    <div class="text-xs text-slate-500">Mean offspring $R = np$</div>
+                                    <div id="out-R" class="text-xl font-mono font-bold text-slate-800">--</div>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100">
+                                    <div class="text-xs text-slate-500">Eventual extinction $q$</div>
+                                    <div id="out-q" class="text-xl font-mono font-bold text-slate-800">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 id="tree-title" class="text-lg font-bold text-slate-800">One Realisation (5 generations)</h3>
+                            <span id="tree-gens" class="text-sm font-mono text-slate-500"></span>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg border border-slate-200 mb-4">
+                            <canvas id="tree-canvas" width="700" height="320" class="w-full" role="img" aria-label="Transmission tree or extinction probability chart"></canvas>
+                        </div>
+                        <div id="tree-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm"></div>
+                        <p id="tree-note" class="mt-4 text-sm text-slate-500 italic">
+                            Green: infected. Red ×: a contact who escaped infection. Toss again: with the same rule, the chain can fizzle out at once or keep growing.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- MODE B: SIR -->
+                <div id="sim-sir" class="grid grid-cols-1 lg:grid-cols-3 gap-6" style="display:none">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-1 space-y-6">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="p-1 bg-blue-100 rounded text-blue-600"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                            SIR Parameters
+                        </h3>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-r0" class="text-sm font-medium text-slate-700">$R_0$</label>
+                                <span id="val-r0" class="text-sm font-bold text-blue-600 bg-blue-50 px-2 rounded">3.0</span>
+                            </div>
+                            <input type="range" id="input-r0" min="0.5" max="5" step="0.1" value="3" class="w-full text-blue-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-D" class="text-sm font-medium text-slate-700">Infectious period ($1/\gamma$)</label>
+                                <span id="val-D" class="text-sm font-bold text-green-600 bg-green-50 px-2 rounded">10 days</span>
+                            </div>
+                            <input type="range" id="input-D" min="2" max="14" step="1" value="10" class="w-full text-green-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-N" class="text-sm font-medium text-slate-700">Population size ($N$)</label>
+                                <span id="val-N" class="text-sm font-bold text-purple-600 bg-purple-50 px-2 rounded">1000</span>
+                            </div>
+                            <input type="range" id="input-N" min="50" max="2000" step="50" value="1000" class="w-full text-purple-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label for="input-I0" class="text-sm font-medium text-slate-700">Initial infected ($I_0$)</label>
+                                <span id="val-I0" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded">1</span>
+                            </div>
+                            <input type="range" id="input-I0" min="1" max="10" step="1" value="1" class="w-full text-amber-600">
+                        </div>
+                        <button onclick="runSIR()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-run 200 stochastic epidemics</button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-800">Infectious $I(t)$: ODE vs 25 Gillespie Runs</h3>
+                            <div class="flex bg-slate-100 p-1 rounded-lg">
+                                <button onclick="setSirView('paths')" id="btn-view-paths" class="px-3 py-1 text-sm rounded-md transition-all">Paths</button>
+                                <button onclick="setSirView('final')" id="btn-view-final" class="px-3 py-1 text-sm rounded-md transition-all">Final sizes</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg border border-slate-200 mb-4">
+                            <canvas id="sir-canvas" width="700" height="320" class="w-full" role="img" aria-label="SIR epidemic curves or final size histogram"></canvas>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg">
+                                <div class="text-blue-800 font-bold mb-1">Deterministic (ODE)</div>
+                                <div class="text-sm text-blue-700">Final size $z$: <span id="out-z" class="font-mono font-bold">--</span></div>
+                                <div class="text-sm text-blue-700">Peak $I$: <span id="out-peak" class="font-mono font-bold">--</span></div>
+                                <div class="text-sm text-blue-700">Herd immunity threshold: <span id="out-hit" class="font-mono font-bold">--</span></div>
+                            </div>
+                            <div class="bg-purple-50 border border-purple-100 p-4 rounded-lg">
+                                <div class="text-purple-800 font-bold mb-1">Stochastic (200 runs)</div>
+                                <div class="text-sm text-purple-700">P(major outbreak), theory: <span id="out-pmaj-th" class="font-mono font-bold">--</span></div>
+                                <div class="text-sm text-purple-700">P(major outbreak), simulated: <span id="out-pmaj-sim" class="font-mono font-bold">--</span></div>
+                                <div class="text-sm text-purple-700">Mean size of major outbreaks: <span id="out-major-size" class="font-mono font-bold">--</span></div>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-500 italic">
+                            Try: set $N = 100$ and see how noisy the runs are; set $R_0 = 1.2$ and see how often outbreaks fizzle out; raise $I_0$ and watch the probability of a major outbreak climb towards 1. A "major" outbreak here means more than 10% of $N$ infected.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUIZ -->
+            <div id="tab-quiz" class="tab-content">
+                <div class="max-w-2xl mx-auto space-y-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-800">Self-Assessment Quiz</h2>
+                        <p class="text-slate-600">Test your understanding of Week 1 concepts.</p>
+                        <p id="quiz-score" class="text-sm font-medium text-blue-600 mt-2"></p>
+                    </div>
+                    <div id="quiz-container" class="space-y-6"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+        <p>MSc Statistics (Medical Statistics Option) | 2025/2026</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- STATE & CONFIG ---
+        const state = {
+            activeTab: 'guide',
+            simMode: 'tree',
+            sirView: 'paths',
+            sir: null,               // cached results of the last SIR run
+            quiz: { answered: {} }
+        };
+        const C = { blue: '#2563eb', navy: '#0f172a', green: '#16a34a', red: '#dc2626', purple: '#9333ea', grid: '#e2e8f0', axis: '#94a3b8', text: '#475569' };
+
+        const quizQuestions = [
+            { id: 1, q: "In the coin game each case has 2 contacts, each infected with probability 1/2. What is the probability the chain has died out by generation 2?",
+              options: [{ text: "0.25", correct: false }, { text: "0.39 (= 25/64)", correct: true }, { text: "0.50", correct: false }, { text: "0.75", correct: false }],
+              hint: "$q_2 = G(q_1) = G(1/4)$ with $G(s) = ((1+s)/2)^2$, so $q_2 = (5/8)^2 = 25/64$." },
+            { id: 2, q: "For the same coin game ($R = 1$), what is the probability the chain eventually dies out?",
+              options: [{ text: "1/4", correct: false }, { text: "1/2", correct: false }, { text: "About 0.6", correct: false }, { text: "1", correct: true }],
+              hint: "A critical process ($R = 1$, not degenerate) dies out with probability 1, although its expected total size is infinite." },
+            { id: 3, q: "A branching process has Poisson offspring with mean $R = 2$. Its extinction probability is approximately:",
+              options: [{ text: "0.50", correct: false }, { text: "0.20", correct: true }, { text: "0.135", correct: false }, { text: "0", correct: false }],
+              hint: "Iterate $q \\leftarrow e^{-2(1-q)}$ from 0: $0.135, 0.177, 0.193, \\ldots \\to 0.203$." },
+            { id: 4, q: "In the deterministic SIR model with $R_0 = 3$, what fraction of the population is eventually infected?",
+              options: [{ text: "About 67%", correct: false }, { text: "About 94%", correct: true }, { text: "100%", correct: false }, { text: "About 33%", correct: false }],
+              hint: "Solve $1 - z = e^{-3z}$: $z \\approx 0.9405$. The epidemic overshoots the herd immunity threshold of 67%." },
+            { id: 5, q: "In the stochastic SIR model with $R_0 = 3$ and $I_0 = 2$ initial cases, the probability of a major outbreak is about:",
+              options: [{ text: "2/3", correct: false }, { text: "8/9", correct: true }, { text: "1/9", correct: false }, { text: "1", correct: false }],
+              hint: "$1 - (1/R_0)^{I_0} = 1 - 1/9 = 8/9 \\approx 0.89$." },
+            { id: 6, q: "Measles has $R_0 \\approx 15$. What vaccination coverage (of a perfect vaccine) gives herd immunity?",
+              options: [{ text: "About 15%", correct: false }, { text: "About 85%", correct: false }, { text: "About 93%", correct: true }, { text: "100%", correct: false }],
+              hint: "$1 - 1/R_0 = 1 - 1/15 \\approx 0.933$." },
+            { id: 7, q: "Which model is most appropriate for the risk that a single imported case starts an outbreak in a small boarding school?",
+              options: [{ text: "Deterministic SIR ODE", correct: false }, { text: "Stochastic model / branching process", correct: true }, { text: "Phenomenological logistic curve", correct: false }, { text: "Final-size equation", correct: false }],
+              hint: "Small numbers and the chance of early extinction are exactly what stochastic models capture; an ODE always predicts growth if $R_0 > 1$." },
+            { id: 8, q: "Early cases grow at $r = 0.2$ per day and the mean infectious period is 10 days. Under the SIR model, $R_0$ is:",
+              options: [{ text: "2", correct: false }, { text: "3", correct: true }, { text: "0.2", correct: false }, { text: "e^2 ≈ 7.4", correct: false }],
+              hint: "$R_0 = 1 + r/\\gamma = 1 + 0.2 \\times 10 = 3$." }
+        ];
+
+        // --- CANVAS HELPERS ---
+        function setupCanvas(id) {
+            const canvas = document.getElementById(id);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            return { ctx, w: canvas.width, h: canvas.height };
+        }
+        function axes(ctx, w, h, m, xMax, yMax, xLabel, yLabel) {
+            ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.text; ctx.font = '11px sans-serif';
+            for (let k = 0; k <= 4; k++) {
+                const y = h - m.b - k * (h - m.t - m.b) / 4;
+                ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke();
+                ctx.textAlign = 'right'; ctx.fillText(fmt(yMax * k / 4), m.l - 6, y + 4);
+            }
+            ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, h - m.b); ctx.lineTo(w - m.r, h - m.b); ctx.stroke();
+            ctx.textAlign = 'center';
+            for (let k = 0; k <= 4; k++) ctx.fillText(fmt(xMax * k / 4), m.l + k * (w - m.l - m.r) / 4, h - m.b + 16);
+            ctx.fillText(xLabel, (m.l + w - m.r) / 2, h - 6);
+            ctx.save(); ctx.translate(14, (m.t + h - m.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
+        }
+        const fmt = v => Math.abs(v) >= 10 || v === 0 ? Math.round(v).toString() : v.toFixed(2).replace(/\.?0+$/, '');
+
+        // --- BRANCHING PROCESS ---
+        function treeParams() {
+            return { n: parseInt(document.getElementById('input-contacts').value), p: parseFloat(document.getElementById('input-p').value) };
+        }
+        // Smallest root of s = G(s), G(s) = (1-p+ps)^n, by fixed-point iteration from 0
+        function extinctionByGen(n, p, gens) {
+            const q = [0];
+            for (let g = 1; g <= gens; g++) q.push(Math.pow(1 - p + p * q[g - 1], n));
+            return q;
+        }
+        function eventualQ(n, p) { return extinctionByGen(n, p, 20000)[20000]; }
+
+        function updateTreeTheory() {
+            const { n, p } = treeParams();
+            document.getElementById('val-contacts').textContent = n;
+            document.getElementById('val-p').textContent = p.toFixed(2);
+            document.getElementById('out-R').textContent = (n * p).toFixed(2);
+            const q = eventualQ(n, p);
+            // critical case converges slowly; theory says exactly 1
+            document.getElementById('out-q').textContent = Math.abs(n * p - 1) < 1e-9 || q > 0.9995 ? '1' : q.toFixed(3);
+        }
+
+        function runOneTree() {
+            const { n, p } = treeParams();
+            const GENS = 5;
+            // levels[g] = array of nodes {parent, infected}
+            const levels = [[{ parent: -1, infected: true }]];
+            for (let g = 1; g <= GENS; g++) {
+                const next = [];
+                levels[g - 1].forEach((node, idx) => {
+                    if (!node.infected) return;
+                    for (let c = 0; c < n; c++) next.push({ parent: idx, infected: Math.random() < p });
+                });
+                levels.push(next);
+            }
+            drawTree(levels);
+            const sizes = levels.map(l => l.filter(x => x.infected).length);
+            document.getElementById('tree-title').textContent = 'One Realisation (5 generations)';
+            document.getElementById('tree-gens').textContent = 'Generation sizes: ' + sizes.join(', ');
+            const total = sizes.reduce((a, b) => a + b, 0);
+            const died = sizes[GENS] === 0;
+            document.getElementById('tree-summary').innerHTML = `
+                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Total infected</div><div class="text-xl font-bold text-slate-800">${total}</div></div>
+                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Deterministic chain (R = ${(n * p).toFixed(2)})</div><div class="text-xl font-bold text-slate-800">${detTotal(n * p, GENS)}</div></div>
+                <div class="${died ? 'bg-red-50 border-red-100 text-red-700' : 'bg-green-50 border-green-100 text-green-700'} p-3 rounded border"><div class="text-xs">Status after 5 generations</div><div class="text-xl font-bold">${died ? 'Died out' : 'Still spreading'}</div></div>`;
+            document.getElementById('tree-note').textContent = 'Green: infected. Red ×: a contact who escaped infection. Toss again: with the same rule, the chain can fizzle out at once or keep growing.';
+        }
+        const detTotal = (R, G) => { let s = 0; for (let g = 0; g <= G; g++) s += Math.pow(R, g); return s.toFixed(R % 1 === 0 ? 0 : 1); };
+
+        function drawTree(levels) {
+            const { ctx, w, h } = setupCanvas('tree-canvas');
+            const rowH = (h - 40) / (levels.length - 1);
+            const pos = levels.map((lvl, g) => {
+                const k = lvl.length;
+                return lvl.map((_, i) => ({ x: (i + 0.5) * w / Math.max(k, 1), y: 20 + g * rowH }));
+            });
+            levels.forEach((lvl, g) => {
+                if (g === 0) return;
+                lvl.forEach((node, i) => {
+                    const a = pos[g - 1][node.parent], b = pos[g][i];
+                    ctx.strokeStyle = node.infected ? C.green : '#fca5a5';
+                    ctx.setLineDash(node.infected ? [] : [3, 3]); ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                });
+            });
+            ctx.setLineDash([]);
+            levels.forEach((lvl, g) => {
+                const r = Math.max(2.5, Math.min(9, w / (lvl.length * 3)));
+                lvl.forEach((node, i) => {
+                    const { x, y } = pos[g][i];
+                    if (node.infected) {
+                        ctx.fillStyle = g === 0 ? C.navy : C.green;
+                        ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+                    } else {
+                        ctx.strokeStyle = C.red; ctx.lineWidth = 1.5; const s = r * 0.7;
+                        ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke();
+                    }
+                });
+            });
+        }
+
+        function runManyTrees() {
+            const { n, p } = treeParams();
+            const RUNS = 5000, GENS = 8, CAP = 5000;
+            const extinctBy = new Array(GENS + 1).fill(0);
+            for (let run = 0; run < RUNS; run++) {
+                let z = 1;
+                for (let g = 1; g <= GENS; g++) {
+                    if (z > 0 && z < CAP) { let nz = 0; for (let k = 0; k < z * n; k++) if (Math.random() < p) nz++; z = nz; }
+                    if (z === 0) extinctBy[g]++;
+                }
+            }
+            const sim = extinctBy.map(c => c / RUNS);
+            const th = extinctionByGen(n, p, GENS);
+            drawExtinctionChart(th, sim, eventualQ(n, p));
+            document.getElementById('tree-title').textContent = `P(died out by generation g): ${RUNS.toLocaleString()} runs`;
+            document.getElementById('tree-gens').textContent = '';
+            document.getElementById('tree-summary').innerHTML = [1, 2, 3].map(g => `
+                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">By generation ${g}: theory / simulated</div>
+                <div class="text-lg font-mono font-bold text-slate-800">${th[g].toFixed(3)} / ${sim[g].toFixed(3)}</div></div>`).join('');
+            document.getElementById('tree-note').textContent = 'Bars: simulated proportion extinct. Line: theory q_g = G(q_{g−1}). Dashed: eventual extinction probability q. Compare with your class results.';
+        }
+
+        function drawExtinctionChart(th, sim, q) {
+            const { ctx, w, h } = setupCanvas('tree-canvas');
+            const m = { l: 50, r: 20, t: 20, b: 40 }, G = th.length - 1;
+            axes(ctx, w, h, m, G, 1, 'Generation g', 'P(extinct by g)');
+            const X = g => m.l + g * (w - m.l - m.r) / G, Y = v => h - m.b - v * (h - m.t - m.b);
+            const bw = (w - m.l - m.r) / G * 0.5;
+            ctx.fillStyle = 'rgba(37,99,235,0.35)';
+            for (let g = 1; g <= G; g++) ctx.fillRect(X(g) - bw / 2, Y(sim[g]), bw, Y(0) - Y(sim[g]));
+            ctx.strokeStyle = C.navy; ctx.lineWidth = 2.5; ctx.beginPath();
+            th.forEach((v, g) => g === 0 ? ctx.moveTo(X(g), Y(v)) : ctx.lineTo(X(g), Y(v))); ctx.stroke();
+            ctx.setLineDash([6, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(m.l, Y(q)); ctx.lineTo(w - m.r, Y(q)); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = C.red; ctx.textAlign = 'left'; ctx.fillText(`q = ${q > 0.9995 ? '1' : q.toFixed(3)}`, m.l + 6, Y(q) - 6);
+        }
+
+        // --- SIR: ODE + GILLESPIE ---
+        function sirParams() {
+            const R0 = parseFloat(document.getElementById('input-r0').value);
+            const D = parseFloat(document.getElementById('input-D').value);
+            const N = parseInt(document.getElementById('input-N').value);
+            const I0 = parseInt(document.getElementById('input-I0').value);
+            return { R0, D, N, I0, gamma: 1 / D, beta: R0 / D };
+        }
+        function solveODE({ beta, gamma, N, I0 }, tMax) {
+            let S = N - I0, I = I0; const dt = 0.05, out = [];
+            for (let k = 0; k * dt <= tMax; k++) {
+                if (k % 10 === 0) out.push({ t: k * dt, I });
+                // RK2 (midpoint) step
+                const f = (s, i) => [-beta * s * i / N, beta * s * i / N - gamma * i];
+                const k1 = f(S, I), k2 = f(S + k1[0] * dt / 2, I + k1[1] * dt / 2);
+                S += k2[0] * dt; I += k2[1] * dt;
+            }
+            return out;
+        }
+        function gillespie({ beta, gamma, N, I0 }, tMax, keepPath) {
+            let S = N - I0, I = I0, t = 0; const path = keepPath ? [{ t: 0, I }] : null;
+            while (I > 0 && t < tMax) {
+                const a1 = beta * S * I / N, a2 = gamma * I, a0 = a1 + a2;
+                t += -Math.log(1 - Math.random()) / a0;
+                if (Math.random() < a1 / a0) { S--; I++; } else I--;
+                if (keepPath) path.push({ t, I });
+            }
+            return { path, final: N - S };
+        }
+        function finalSize(R0) {
+            if (R0 <= 1) return 0;
+            let z = 0.5; for (let k = 0; k < 200; k++) z = 1 - Math.exp(-R0 * z); return z;
+        }
+
+        function runSIR() {
+            const P = sirParams();
+            document.getElementById('val-r0').textContent = P.R0.toFixed(1);
+            document.getElementById('val-D').textContent = `${P.D} days`;
+            document.getElementById('val-N').textContent = P.N;
+            document.getElementById('val-I0').textContent = P.I0;
+
+            const tMax = Math.min(365, 30 * P.D / Math.max(P.R0 - 1, 0.3));
+            const ode = solveODE(P, tMax);
+            const runs = [];
+            for (let k = 0; k < 200; k++) runs.push(gillespie(P, Infinity, k < 25));
+            state.sir = { P, tMax, ode, runs };
+
+            const z = finalSize(P.R0), majorCut = 0.1 * P.N;
+            const majors = runs.filter(r => r.final > majorCut);
+            document.getElementById('out-z').textContent = `${(100 * z).toFixed(1)}% (${Math.round(z * P.N)})`;
+            document.getElementById('out-peak').textContent = Math.round(Math.max(...ode.map(d => d.I)));
+            document.getElementById('out-hit').textContent = P.R0 > 1 ? `${(100 * (1 - 1 / P.R0)).toFixed(1)}%` : 'none needed';
+            document.getElementById('out-pmaj-th').textContent = P.R0 > 1 ? (1 - Math.pow(1 / P.R0, P.I0)).toFixed(3) : '0';
+            document.getElementById('out-pmaj-sim').textContent = (majors.length / runs.length).toFixed(3);
+            document.getElementById('out-major-size').textContent = majors.length ? Math.round(majors.reduce((a, r) => a + r.final, 0) / majors.length) : '—';
+            drawSIR();
+        }
+
+        function drawSIR() {
+            if (!state.sir) return;
+            const { P, tMax, ode, runs } = state.sir;
+            const { ctx, w, h } = setupCanvas('sir-canvas');
+            const m = { l: 55, r: 20, t: 20, b: 40 };
+            if (state.sirView === 'paths') {
+                const yMax = Math.max(5, ...ode.map(d => d.I), ...runs.filter(r => r.path).map(r => Math.max(...r.path.map(d => d.I)))) * 1.05;
+                axes(ctx, w, h, m, tMax, yMax, 'Time (days)', 'Infectious I(t)');
+                const X = t => m.l + Math.min(t, tMax) / tMax * (w - m.l - m.r), Y = v => h - m.b - v / yMax * (h - m.t - m.b);
+                runs.filter(r => r.path).forEach(r => {
+                    ctx.strokeStyle = r.final > 0.1 * P.N ? 'rgba(147,51,234,0.35)' : 'rgba(220,38,38,0.7)'; ctx.lineWidth = 1;
+                    ctx.beginPath(); let prev = null;
+                    for (const d of r.path) { if (d.t > tMax) break; if (!prev) ctx.moveTo(X(d.t), Y(d.I)); else { ctx.lineTo(X(d.t), Y(prev.I)); ctx.lineTo(X(d.t), Y(d.I)); } prev = d; }
+                    ctx.stroke();
+                });
+                ctx.strokeStyle = C.navy; ctx.lineWidth = 3; ctx.beginPath();
+                ode.forEach((d, i) => i ? ctx.lineTo(X(d.t), Y(d.I)) : ctx.moveTo(X(d.t), Y(d.I))); ctx.stroke();
+                legend(ctx, w - m.r - 210, m.t + 4, [[C.navy, 'Deterministic ODE'], [C.purple, 'Stochastic: major'], [C.red, 'Stochastic: minor']]);
+            } else {
+                const bins = 25, counts = new Array(bins).fill(0);
+                runs.forEach(r => counts[Math.min(bins - 1, Math.floor(r.final / P.N * bins))]++);
+                const yMax = Math.max(...counts) * 1.1;
+                axes(ctx, w, h, m, P.N, yMax, 'Final size (total ever infected)', 'Number of runs (of 200)');
+                const bw = (w - m.l - m.r) / bins;
+                ctx.fillStyle = 'rgba(147,51,234,0.55)';
+                counts.forEach((c, i) => { const y = h - m.b - c / yMax * (h - m.t - m.b); ctx.fillRect(m.l + i * bw + 1, y, bw - 2, h - m.b - y); });
+                const zx = m.l + finalSize(P.R0) * (w - m.l - m.r);
+                ctx.setLineDash([6, 4]); ctx.strokeStyle = C.navy; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(zx, m.t); ctx.lineTo(zx, h - m.b); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = C.navy; ctx.textAlign = 'right'; ctx.fillText('ODE final size', zx - 4, m.t + 12);
+            }
+        }
+        function legend(ctx, x, y, items) {
+            ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+            items.forEach(([col, label], i) => {
+                ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + i * 16 + 6); ctx.lineTo(x + 20, y + i * 16 + 6); ctx.stroke();
+                ctx.fillStyle = C.text; ctx.fillText(label, x + 26, y + i * 16 + 10);
+            });
+        }
+
+        // --- MODE / VIEW SWITCHING ---
+        const ON = 'bg-white shadow text-blue-600 font-medium', OFF = 'text-slate-500 hover:text-slate-700';
+        function toggleBtns(ids, active) {
+            ids.forEach(id => {
+                const b = document.getElementById(id);
+                b.className = b.className.split(' ').filter(c => !ON.split(' ').concat(OFF.split(' ')).includes(c)).join(' ') + ' ' + (id === active ? ON : OFF);
+            });
+        }
+        function setSimMode(mode) {
+            state.simMode = mode;
+            document.getElementById('sim-tree').style.display = mode === 'tree' ? '' : 'none';
+            document.getElementById('sim-sir').style.display = mode === 'sir' ? '' : 'none';
+            toggleBtns(['btn-mode-tree', 'btn-mode-sir'], `btn-mode-${mode}`);
+            if (mode === 'sir' && !state.sir) runSIR();
+        }
+        function setSirView(view) {
+            state.sirView = view;
+            toggleBtns(['btn-view-paths', 'btn-view-final'], `btn-view-${view}`);
+            drawSIR();
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-slate-800', 'text-white'); btn.classList.add('text-slate-400'); });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-400'); activeBtn.classList.add('bg-slate-800', 'text-white');
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+            if (tabId === 'simulator') { updateTreeTheory(); if (state.simMode === 'sir') drawSIR(); }
+        }
+
+        // --- QUIZ LOGIC ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            quizQuestions.forEach((q, idx) => {
+                const answered = state.quiz.answered[q.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden";
+                card.innerHTML = `<div class="p-6 border-b border-slate-100 bg-slate-50"><h3 class="text-lg font-semibold text-slate-800"><span class="text-slate-400 mr-2">Q${idx + 1}.</span> ${q.q}</h3></div>`;
+                const opts = document.createElement('div');
+                opts.className = "p-6 space-y-3";
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    let cls = "w-full text-left p-4 rounded-lg border-2 transition-all duration-200 flex justify-between items-center ";
+                    if (answered) {
+                        const selected = answered.text === opt.text;
+                        if (opt.correct) { cls += "border-green-500 bg-green-50 text-green-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="check-circle" class="text-green-600 w-5 h-5"></i>`; }
+                        else if (selected) { cls += "border-red-300 bg-red-50 text-red-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="x-circle" class="text-red-500 w-5 h-5"></i>`; }
+                        else { cls += "border-slate-100 text-slate-400 opacity-50"; btn.innerHTML = `<span class="font-medium">${opt.text}</span>`; }
+                        btn.disabled = true;
+                    } else {
+                        cls += "border-slate-100 hover:border-blue-200 hover:bg-blue-50 text-slate-600";
+                        btn.innerHTML = `<span class="font-medium">${opt.text}</span>`;
+                        btn.onclick = () => { state.quiz.answered[q.id] = { correct: opt.correct, text: opt.text }; renderQuiz(); };
+                    }
+                    btn.className = cls;
+                    opts.appendChild(btn);
+                });
+                card.appendChild(opts);
+                if (answered) {
+                    const fb = document.createElement('div');
+                    fb.className = `px-6 py-4 ${answered.correct ? 'bg-green-100 text-green-800' : 'bg-blue-50 text-blue-800'}`;
+                    fb.innerHTML = `<p class="text-sm font-medium">${answered.correct ? 'Correct!' : 'Not quite.'} <span class="font-normal opacity-90">${q.hint}</span></p>`;
+                    card.appendChild(fb);
+                }
+                container.appendChild(card);
+            });
+            const done = Object.values(state.quiz.answered);
+            document.getElementById('quiz-score').textContent = done.length ? `Score: ${done.filter(a => a.correct).length} / ${done.length} answered (of ${quizQuestions.length})` : '';
+            lucide.createIcons();
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([container]);
+        }
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            ['input-contacts', 'input-p'].forEach(id => document.getElementById(id).addEventListener('input', () => { updateTreeTheory(); runOneTree(); }));
+            ['input-r0', 'input-D', 'input-N', 'input-I0'].forEach(id => document.getElementById(id).addEventListener('change', runSIR));
+            ['input-r0', 'input-D', 'input-N', 'input-I0'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+                const P = sirParams();
+                document.getElementById('val-r0').textContent = P.R0.toFixed(1);
+                document.getElementById('val-D').textContent = `${P.D} days`;
+                document.getElementById('val-N').textContent = P.N;
+                document.getElementById('val-I0').textContent = P.I0;
+            }));
+            toggleBtns(['btn-mode-tree', 'btn-mode-sir'], 'btn-mode-tree');
+            toggleBtns(['btn-view-paths', 'btn-view-final'], 'btn-view-paths');
+            updateTreeTheory();
+            runOneTree();
+            renderQuiz();
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+        });
+    </script>
+</body>
+</html>
