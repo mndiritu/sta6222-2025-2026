@@ -1,0 +1,72 @@
+% Shared preamble for STA 6222 handouts. Define \handoutweek before \input-ing this file.
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage{forest}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=uonblue,citecolor=uonblue,urlcolor=uonblue]{hyperref}
+
+\definecolor{uonblue}{HTML}{003366}
+\definecolor{uongold}{HTML}{B8860B}
+\definecolor{failred}{HTML}{A52A2A}
+\definecolor{okgreen}{HTML}{2E8B57}
+
+% ---- solutions toggle ----
+\newif\ifsolutions
+\ifdefined\withsolutions \solutionstrue \fi
+
+% ---- page style ----
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\color{uonblue}STA 6222 -- Models for Disease Transmission and Management}
+\rhead{\small \handoutweek\ifsolutions{} \textbf{(with solutions)}\fi}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\titleformat{\section}{\Large\bfseries\color{uonblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{uonblue}}{\thesubsection}{0.8em}{}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ---- boxes ----
+\newtcolorbox{keybox}[1][Key idea]{enhanced,breakable,colback=uonblue!5,colframe=uonblue,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{discbox}[1][Discussion]{enhanced,breakable,colback=uongold!8,colframe=uongold,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{beyondbox}[1][Going further]{enhanced,breakable,colback=gray!5,colframe=gray!60,
+  fonttitle=\bfseries\color{black},title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{solbox}{enhanced,breakable,colback=okgreen!5,colframe=okgreen,
+  fonttitle=\bfseries,title=Solution,boxrule=0.6pt,arc=2pt}
+\newcommand{\solution}[1]{\ifsolutions\begin{solbox}#1\end{solbox}\fi}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Worked example}
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{exercise}{Exercise}
+
+\lstset{language=R,basicstyle=\ttfamily\small,keywordstyle=\color{uonblue}\bfseries,
+  commentstyle=\color{gray},frame=single,rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!4},columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=4pt,xrightmargin=4pt}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ro}{\mathcal{R}_0}
+\newcommand{\Rt}{\mathcal{R}_t}
+\graphicspath{{figures/}}
+

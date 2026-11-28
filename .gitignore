@@ -34,3 +34,11 @@ data/*.RData
 
 # Logs
 *.log
+
+# Handout solutions (instructor only)
+handouts/**/*_solutions.pdf
+
+# LaTeX build files
+*.aux
+*.out
+*.toc

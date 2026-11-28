@@ -1,0 +1,807 @@
+% -------------------------------------------------------------
+% STA 6222 – Week 1 student handout
+% Build (from this folder):  make            -> student + solutions PDFs
+% Figures: Rscript R/week01_intro/week01_intro_figures.R  (from repo root)
+% -------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\newcommand{\handoutweek}{Week 1}
+\input{../handout-preamble}
+
+\begin{document}
+
+% =============================================================
+\begin{tcolorbox}[colback=uonblue,colframe=uonblue,coltext=white,arc=0pt,boxsep=8pt]
+{\small University of Nairobi \textbullet{} MSc Statistics (Medical Statistics) \textbullet{} 2025--2026}\\[4pt]
+{\LARGE\bfseries Week 1: Introduction to Disease Transmission Modelling}\\[4pt]
+{\large Student handout\ifsolutions{} -- with solutions\fi}
+\end{tcolorbox}
+
+\paragraph{How to use this handout.} It follows the Week~1 lecture and goes further. The lecture
+built intuition with a coin-tossing game and pictures of epidemic curves. Here we make those ideas precise.
+We set up the Galton--Watson branching process and the Kermack--McKendrick SIR model, derive their main results,
+and show how they connect. Boxes marked \emph{Going further} go beyond the lecture: they cover history,
+links to statistical theory, and critical views from the literature. They are there to support seminar
+discussion, and they also signal the depth expected in exam answers. Examples use the R script
+\texttt{R/week01\_intro/week01\_intro\_figures.R}, which reproduces every figure and number in this handout.
+
+\begin{keybox}[By the end of Week 1 you should be able to]
+\begin{enumerate}[label=\arabic*.]
+  \item Define a model. Classify an epidemic model as mechanistic or phenomenological, deterministic or stochastic, and compartmental or individual-based.
+  \item Define the core epidemiological time intervals and the reproduction numbers $\Ro$ and $\Rt$.
+  \item Analyse a Galton--Watson branching process: find its moments and extinction probability.
+  \item Write down the deterministic SIR model. Derive its threshold, early growth rate, peak prevalence and final size.
+  \item Describe the stochastic SIR model as a continuous-time Markov chain, and explain why a major outbreak happens with probability about $1-(1/\Ro)^{I_0}$.
+  \item Judge which kind of model suits a given public-health question, and discuss the limits of models used for policy.
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+
+% =============================================================
+\section{The course at a glance}
+
+STA~6222 asks three questions. \emph{How do infectious diseases spread? How can we describe and simulate
+their dynamics mathematically? How can models guide public-health action?} The course has four aims:
+\begin{enumerate}[label=(\roman*)]
+  \item a deep understanding of transmission mechanisms, epidemic dynamics, modelling principles and disease management;
+  \item the ability to apply modelling techniques to real epidemiological scenarios and outbreak data;
+  \item the use of model output as evidence for decision-makers;
+  \item combining mathematical and statistical theory with practical coding in R and Python.
+\end{enumerate}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Assessment} & 30\% coursework (continuous assessment and practical work); 70\% final examination. \\
+\textbf{Delivery} & Lectures, hands-on modelling labs (R, Python), seminars and small-group work. Come to labs prepared. \\
+\textbf{Materials} & Lecture notes, slides, datasets and coding scripts in the course repository. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Learning outcomes.} By the end of the course you should be able to: explain the role of
+modelling in understanding disease transmission; choose a model suited to the setting; build working
+computational models; estimate key epidemic parameters from data; and interpret and communicate
+model results to non-specialists.
+
+% =============================================================
+\section{What is a model, and why model disease?}
+
+\begin{definition}
+A \emph{model} is a simplified representation of a real system, designed to answer a specific question.
+\end{definition}
+
+The words \emph{to answer a specific question} matter most. A model is judged by whether it is fit for
+its purpose, not by how realistic it is. A road map and a satellite photograph of Nairobi both show
+the city, but only one helps you drive across it. In \citeauthor{box1976}'s words: since all
+models are wrong, the scientist ``must be alert to what is importantly wrong'' \citep{box1976}.
+
+\subsection{Why model infectious disease?}
+Epidemics are hard to study with standard statistical methods, for three reasons:
+\begin{itemize}
+  \item \textbf{Dependent outcomes.} My chance of infection depends on how many of my contacts are infected.
+        Cases are not independent, so the usual i.i.d.\ model, and the regression methods built on it, breaks down.
+        Vaccinating you also protects me (an \emph{indirect effect}).
+  \item \textbf{Feedback and nonlinearity.} Infection depletes the susceptibles who fuel transmission, so an epidemic
+        changes the conditions it depends on. Small changes in parameters near a threshold can produce very different outcomes.
+  \item \textbf{Experiments are often impossible.} We cannot randomise a country to ``no lockdown''. Models let us run
+        counterfactual experiments in a virtual population.
+\end{itemize}
+The lecture gave four uses of models:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Predict the course of an epidemic:} its trajectory, the timing and size of the peak, and the demand on health services.
+  \item \textbf{Evaluate interventions:} vaccination, treatment, vector control or distancing, compared before they are used.
+  \item \textbf{Estimate key parameters} that cannot be observed directly, such as $\Ro$, transmission rates and the infectious period.
+  \item \textbf{Guide policy:} bring scattered evidence together into a clear argument for decision-makers.
+\end{enumerate}
+A fifth use is often the most valuable: \textbf{understanding}. Writing down a model forces us to
+state our assumptions, shows which gaps in our knowledge matter, and tells us what data to collect.
+
+\subsection{A taxonomy of epidemic models}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}XX@{}}
+\toprule
+\textbf{Dimension} & \textbf{One end} & \textbf{Other end} \\
+\midrule
+Basis & \emph{Mechanistic}: built from the transmission process (e.g.\ SIR). & \emph{Phenomenological}: describes the shape of the data (e.g.\ logistic curve, Farr's law, time-series regression). \\
+Randomness & \emph{Deterministic}: one output for given inputs (ODEs, difference equations). & \emph{Stochastic}: output is a random variable (branching processes, Markov chains). \\
+Population structure & \emph{Compartmental}: individuals grouped by state, assuming homogeneous mixing. & \emph{Individual-based / network}: each person tracked, with explicit contacts. \\
+Time & \emph{Discrete} (generations, days, Reed--Frost). & \emph{Continuous} (ODEs, Markov jump processes). \\
+Space & \emph{Non-spatial}. & \emph{Metapopulation} or fully spatial. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+These dimensions are largely independent. Week~1 focuses on the \emph{randomness} dimension, holding
+the others at their simplest: a mechanistic, compartmental, non-spatial model in continuous time.
+
+\begin{beyondbox}[Going further: forecasts, projections and scenarios]
+Planners often confuse three kinds of model output:
+\begin{itemize}
+  \item A \textbf{forecast} predicts what \emph{will} happen and can be scored against data (e.g.\ next week's hospital admissions).
+  \item A \textbf{projection} says what would happen \emph{if current conditions continued}. Its whole purpose may be to prompt action that makes it wrong.
+  \item A \textbf{scenario} compares outcomes under different assumptions (``vaccinate 60\% vs 80\%'') to support a choice.
+\end{itemize}
+The early COVID-19 projections that ``failed'' to come true were mostly scenario projections. The
+interventions they prompted changed the assumptions they were based on. \citet{holmdahl2020} discuss this
+in a short paper worth reading before the seminar.
+\end{beyondbox}
+
+% =============================================================
+\section{A brief history of epidemic modelling}
+
+Epidemic modelling predates modern computing by two centuries. Many central ideas of the field come
+from the milestones below.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Year} & \textbf{Contribution} \\
+\midrule
+1760 & Daniel Bernoulli estimates the gain in life expectancy from smallpox variolation. This is the first
+       mathematical evaluation of a public-health intervention, and it already weighs individual risk against population benefit. \\
+1840s--60s & William Farr fits curves to smallpox and cattle-plague mortality (``Farr's law''). This is the first phenomenological approach. \\
+1906 & Hamer, studying measles in London, proposes that the infection rate is proportional to the product of susceptibles and infecteds: the \emph{mass-action} principle. \\
+1911 & Ronald Ross, Nobel laureate for discovering mosquito transmission of malaria, argues mathematically that malaria
+       can be eliminated without killing every mosquito: there is a \emph{threshold} density. \\
+1927 & \citet{kermack1927} publish the SIR model, its threshold theorem and the final-size relation. \\
+1928 & Reed and Frost teach the \emph{chain-binomial} model, a discrete-generation stochastic epidemic.
+       Greenwood (1931) and Bailey (1950s) develop its statistical analysis. \\
+1955--57 & \citet{whittle1955}: in the stochastic SIR model a major outbreak has probability $\approx 1-(1/\Ro)^{I_0}$.
+       Bartlett links stochastic fade-out to the \emph{critical community size} needed for measles to persist ($\approx$250\,000--300\,000 people). \\
+1950s & Macdonald extends Ross's work. His analysis of malaria $\Ro$ informs the WHO Global Malaria Eradication Programme. \\
+1990--91 & \citet{diekmann1990} give the general \emph{next-generation} definition of $\Ro$.
+       \citet{anderson1991} bring modelling into mainstream epidemiology. \\
+2000s & Individual-based and network models (SARS, pandemic influenza, foot-and-mouth disease); the study of superspreading \citep{lloydsmith2005}. \\
+2014--present & Ebola in West Africa, Zika and COVID-19 put real-time modelling at the centre of policy. Ensemble forecasting hubs combine many models \citep{cramer2022}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =============================================================
+\section{Epidemiological building blocks}
+
+\subsection{The natural history of infection}
+Figure~\ref{fig:timeline} shows the time intervals used throughout the course. The crucial
+distinction is between \emph{infection-based} intervals, which drive transmission, and
+\emph{symptom-based} intervals, which are what we observe.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1cm,>=Latex,font=\small]
+  \draw[->] (0,0) -- (12.3,0) node[right]{time};
+  \foreach \x/\l/\d in {0/infection/0,3/infectious/0,4.5/symptoms/0.35,8/recovery/0} {
+     \draw (\x,0.12) -- (\x,-0.12); \node[below] at (\x,-0.15-\d) {\l};}
+  \fill[uonblue!25] (3,0.25) rectangle (8,0.65); \node at (5.5,0.45) {infectious period};
+  \fill[gray!25] (0,0.25) rectangle (3,0.65);   \node at (1.5,0.45) {latent period};
+  \draw[decorate,decoration={brace,amplitude=5pt}] (0,0.8) -- (4.5,0.8) node[midway,above=4pt]{incubation period};
+  % secondary case
+  \draw[->] (0,-1.6) -- (12.3,-1.6);
+  \node[left] at (0,-1.6) {case 2};  \node[left] at (0,0) {case 1};
+  \draw[->,dashed,failred] (6.6,0.2) -- (6.2,-1.45) node[pos=0.55,right]{transmission};
+  \foreach \x/\l in {6.2/infection,10.7/symptoms} {
+     \draw (\x,-1.48) -- (\x,-1.72); \node[below] at (\x,-1.72) {\l};}
+  \draw[|<->|] (0,-2.55) -- (6.2,-2.55) node[midway,below]{generation interval};
+  \draw[|<->|] (4.5,-3.3) -- (10.7,-3.3) node[midway,below]{serial interval};
+\end{tikzpicture}
+\caption{Natural history and transmission intervals. The latent period can be shorter than the
+incubation period, which allows pre-symptomatic transmission (as with SARS-CoV-2 and influenza).}
+\label{fig:timeline}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Latent period}: from infection until the person becomes infectious.
+  \item \textbf{Incubation period}: from infection until symptoms appear.
+  \item \textbf{Infectious period}: the time during which the person can transmit.
+  \item \textbf{Generation interval}: from infection of a primary case to infection of a secondary case. This sets the time scale of growth, but is rarely observed.
+  \item \textbf{Serial interval}: from symptom onset in a primary case to symptom onset in a secondary case. This is observable. Its mean equals the mean generation interval, but its variance is usually larger, and it can be negative.
+\end{itemize}
+
+\begin{beyondbox}[Going further: why pre-symptomatic transmission matters]
+\citet{fraser2004} showed that how controllable an outbreak is depends on two quantities:
+$\Ro$ and $\theta$, the proportion of transmission that happens before symptoms. Isolating symptomatic
+cases and tracing their contacts works well when $\theta$ is small, as for SARS-CoV-1 and smallpox. It
+struggles when $\theta$ is large, as for influenza and SARS-CoV-2. This is why the same strategy that
+contained SARS in 2003 could not contain COVID-19.
+\end{beyondbox}
+
+\subsection{Reproduction numbers}
+\begin{definition}
+The \emph{basic reproduction number} $\Ro$ is the expected number of secondary infections caused by one
+typical infectious individual introduced into a \emph{fully susceptible} population. The
+\emph{effective} (or time-varying) reproduction number $\Rt$ is the same quantity at time $t$. It
+reflects the immunity, behaviour and interventions in place at that time.
+\end{definition}
+
+$\Ro$ can be broken into three parts:
+\[
+\Ro \;=\; \underbrace{c}_{\text{contacts per unit time}}\times\underbrace{p}_{\text{P(transmission per contact)}}\times\underbrace{D}_{\text{mean infectious duration}}.
+\]
+This breakdown shows how each kind of intervention works. Distancing reduces $c$; masks, condoms and bed
+nets reduce $p$; treatment and isolation reduce $D$. Vaccination instead reduces the susceptible
+fraction, and so lowers $\Rt$ rather than $\Ro$.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lcX@{}}
+\toprule
+\textbf{Infection} & \textbf{Typical $\Ro$} & \textbf{Comment} \\
+\midrule
+Measles & 12--18 & Widely quoted, but a systematic review found a far wider range \citep{guerra2017}. \\
+Smallpox & 3.5--6 & Estimates from historical outbreak data; relevant to bioterrorism preparedness. \\
+SARS-CoV-2 (ancestral) & 2--3 & Later variants were substantially higher. \\
+Ebola (West Africa 2014) & 1.5--2.5 & Highly heterogeneous; many funeral and hospital clusters. \\
+Pandemic influenza 1918 & 1.5--2 & Seasonal influenza $\approx$1.3. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{discbox}[Discussion: $\Ro$ is not a property of the pathogen alone]
+$\Ro$ depends on the pathogen, the host and the population, through contact rates, household size and
+living conditions. The same virus can have different $\Ro$ in a crowded informal settlement and in a
+rural village. Why does this matter when estimates from one country are used to plan for another?
+\end{discbox}
+
+% =============================================================
+\section{Transmission chains I: the deterministic mindset}
+
+Suppose every case infects exactly $R$ others, and let $Z_n$ be the number of cases in generation $n$.
+Starting from one index case, $Z_0=1$:
+\[
+Z_n = R^n, \qquad C_n=\sum_{k=0}^{n} Z_k=\frac{R^{n+1}-1}{R-1}\quad(R\neq 1).
+\]
+The lecture used $R=2$: the generations are $1,2,4,8,\ldots$, and after $n$ generations there have been
+$2^{n+1}-1$ cases. If a generation takes $T_g$ time units, the growth in continuous time is
+\[
+Z(t)\approx R^{t/T_g}=e^{rt},\qquad r=\frac{\ln R}{T_g},\qquad \text{doubling time } t_d=\frac{\ln 2}{r}.
+\]
+This link between $R$, the growth rate $r$ and the generation interval is the basis of real-time
+estimation of $\Ro$. If generation intervals vary, with distribution $g$, the exact relation is the
+Euler--Lotka equation $1/R=\int_0^\infty e^{-r\tau}g(\tau)\,d\tau$ \citep{wallinga2007}.
+
+\begin{keybox}[Deterministic mindset]
+No randomness: the same rule and starting point always give the same chain. If $R>1$ the chain grows
+geometrically, and it would do so for ever if nothing ran out. It is a clean baseline, and it is
+misleading at small numbers: a single index case does not reliably infect exactly two people.
+\end{keybox}
+
+% =============================================================
+\section{Transmission chains II: the stochastic mindset -- branching processes}
+
+In the lecture's second game, each infected person has two contacts and infects each one with
+probability $\tfrac12$ (a coin toss). The number of offspring is now random: $\xi\sim\text{Binomial}(2,\tfrac12)$.
+The trees in Figure~\ref{fig:trees} come from the same starting point but behave very differently.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.47\linewidth}\centering
+\begin{forest}
+for tree={circle,draw=uonblue,fill=uonblue!15,minimum size=13pt,inner sep=0pt,
+  font=\scriptsize,s sep=2pt,l sep=12pt,edge={uonblue}}
+[P0,fill=uonblue,text=white
+  [[[][]][[][]]]
+  [[[][]][[][]]]]
+\end{forest}\\[2pt]
+{\small (a) Deterministic: $1,2,4,8$}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}\centering
+\begin{forest}
+for tree={circle,draw=okgreen,fill=okgreen!20,minimum size=13pt,inner sep=0pt,
+  font=\scriptsize,s sep=4pt,l sep=12pt,edge={okgreen}}
+, fail/.style={draw=failred,fill=failred!15,edge={failred,dashed},content={$\times$}}
+[P0,fill=uonblue,text=white,draw=uonblue
+  [ [ [,fail][,fail] ] [ [ [,fail][,fail] ] [,fail] ] ]
+  [,fail]]
+\end{forest}\\[2pt]
+{\small (b) One stochastic realisation: $1,1,2,1,0$}
+\end{minipage}
+\caption{Transmission trees. In (b) a red $\times$ marks a contact who was not infected (the coin came up tails).
+The chain dies out after four generations. Another run could die at once, with probability $1/4$, or grow large.}
+\label{fig:trees}
+\end{figure}
+
+\subsection{The Galton--Watson process}
+\begin{definition}
+Let $\{\xi_{n,i}\}$ be i.i.d.\ non-negative integer random variables with probability mass function $p_k=\Prob(\xi=k)$. The
+\emph{Galton--Watson} (GW) process is
+\[
+Z_0=1,\qquad Z_{n+1}=\sum_{i=1}^{Z_n}\xi_{n,i}.
+\]
+Write $R=\E\xi$ (the reproduction number), $\sigma^2=\Var\xi$, and $G(s)=\E s^{\xi}=\sum_k p_ks^k$ for the
+\emph{probability generating function} (pgf) of the offspring distribution.
+\end{definition}
+
+The GW process assumes that individuals infect others independently and with the same offspring
+distribution. In epidemic terms, susceptibles are never depleted. This is a good approximation in the
+early phase of an outbreak in a large population. The pgf turns sums of a random number of i.i.d.\
+terms into composition of functions:
+
+\begin{proposition}[Moments]
+The pgf of $Z_n$ is $G_n=G\circ G\circ\cdots\circ G$ ($n$-fold), and
+\[
+\E Z_n=R^n,\qquad
+\Var Z_n=\begin{cases}\sigma^2R^{n-1}\dfrac{R^n-1}{R-1}, & R\ne1,\\[6pt] n\sigma^2, & R=1.\end{cases}
+\]
+\end{proposition}
+\begin{proof}[Sketch]
+Condition on $Z_n$: $\E[s^{Z_{n+1}}\mid Z_n]=G(s)^{Z_n}$, so $G_{n+1}(s)=G_n(G(s))$.
+For the moments, the tower property gives $\E Z_{n+1}=\E[\E(Z_{n+1}\mid Z_n)]=R\,\E Z_n$. The law of total variance gives
+$\Var Z_{n+1}=\E[Z_n\sigma^2]+\Var[RZ_n]=\sigma^2R^n+R^2\Var Z_n$. Solve this recursion.
+\end{proof}
+
+So the \emph{mean} of the stochastic process follows the deterministic chain exactly, but the standard
+deviation is of the same order as the mean. The average hides most of what happens.
+
+\subsection{Extinction}
+Let $q=\Prob(Z_n=0\text{ for some }n)$ be the probability that the chain dies out.
+
+\begin{theorem}[Extinction theorem]
+Assume $p_1<1$. Then $q$ is the smallest root of $s=G(s)$ in $[0,1]$. Moreover $q=1$ if $R\le1$, and $q<1$ if $R>1$.
+\end{theorem}
+\begin{proof}[Sketch]
+Let $q_n=\Prob(Z_n=0)=G_n(0)$. Conditioning on the first generation gives $q_{n+1}=G(q_n)$, with $q_0=0$. The sequence $q_n$
+increases, so it has a limit $q$, and continuity gives $q=G(q)$. If $\hat q$ is any root, then $q_n\le\hat q$ for all $n$ by induction,
+so $q$ is the smallest root. On $[0,1]$, $G$ is increasing and convex with $G(1)=1$ and $G'(1)=R$. If $R\le1$, the graph of $G$ stays
+above the diagonal on $[0,1)$, so the only root is $s=1$. If $R>1$, the graph crosses the diagonal once more, inside $(0,1)$.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Offspring distribution} & \textbf{pgf $G(s)$} & \textbf{Extinction probability $q$ ($R>1$)} \\
+\midrule
+Binomial$(2,p)$, $R=2p$ & $(1-p+ps)^2$ & $\big((1-p)/p\big)^2$ \\
+Poisson$(R)$ & $e^{-R(1-s)}$ & solves $q=e^{-R(1-q)}$ \\
+Geometric, mean $R$ & $1/(1+R(1-s))$ & $1/R$ \\
+Negative binomial$(R,k)$ & $(1+R(1-s)/k)^{-k}$ & solves $q=(1+R(1-q)/k)^{-k}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_extinction.pdf}
+\caption{Extinction probability against $R$ for three offspring distributions with the same mean. The dots are Monte Carlo
+estimates (Poisson offspring, 4000 runs each): $\hat q=0.41$ and $0.20$ at $R=1.5$ and $2$, against theoretical values
+$0.417$ and $0.203$. For a given $R$, more variable offspring (the geometric has the largest variance here) means a higher chance of extinction.}
+\label{fig:ext}
+\end{figure}
+
+\begin{example}[The classroom coin game is a \emph{critical} process]
+With $\xi\sim\text{Bin}(2,\tfrac12)$ we have $R=1$, $\sigma^2=\tfrac12$ and $G(s)=\big(\tfrac{1+s}{2}\big)^2$. The probability of extinction by generation $n$ is
+\[
+q_1=G(0)=\tfrac14,\quad q_2=G(\tfrac14)=\tfrac{25}{64}\approx0.391,\quad q_3\approx0.483,\quad q_4\approx0.550,\quad q_5\approx0.601,
+\]
+and $q_n\to1$: \textbf{every chain eventually dies out}. Yet $\E Z_n=1$ for all $n$ and $\Var Z_n=n/2\to\infty$. How can both be
+true? The few chains that survive are large, since $\E[Z_n\mid Z_n>0]=1/(1-q_n)\to\infty$. The total outbreak size is finite
+with probability one but has \emph{infinite expectation}. In 20\,000 simulated runs the median outbreak had 4 cases. Eleven
+percent exceeded 100 cases, and the largest exceeded 400\,000. In a classroom of 40 students, a few groups will
+see their chains ``take off'' purely by chance.
+\end{example}
+
+\paragraph{Several index cases.} The $Z_0=m$ chains are independent, so $\Prob(\text{extinction})=q^m$. Repeated importations
+almost guarantee establishment even when each one alone would probably fizzle out.
+
+\begin{beyondbox}[Going further: superspreading and the 20/80 rule]
+Real offspring distributions are overdispersed. A small fraction of cases cause most transmission:
+\citet{woolhouse1997} described the ``20/80 rule'' for vector-borne and sexually transmitted infections.
+\citet{lloydsmith2005} fitted negative binomial offspring distributions to outbreak data. They found a
+dispersion parameter $k\approx0.16$ for SARS-CoV-1, compared with $k\to\infty$ for Poisson.
+For small $k$, $q$ is close to 1 even when $\Ro$ is well above 1. Most introductions fizzle out, but
+those that take off grow explosively. Contact tracing that looks \emph{backwards} to find the
+superspreading event can then work better than forward tracing. Superspreading also explains why
+single-cluster ``natural experiments'' are poor evidence about $\Ro$.
+\end{beyondbox}
+
+\subsection{A first look at inference}
+Suppose we observe generation sizes $Z_0,\dots,Z_n$. With Poisson offspring, $Z_{j+1}\mid Z_j\sim\text{Poisson}(RZ_j)$, so the
+log-likelihood is $\ell(R)=\sum_{j=0}^{n-1}\big(Z_{j+1}\log R-RZ_j\big)+\text{const}$. Maximising it gives
+\[
+\hat R=\frac{Z_1+\cdots+Z_n}{Z_0+\cdots+Z_{n-1}},\qquad \widehat{\text{se}}(\hat R)=\sqrt{\hat R\Big/\textstyle\sum_{j<n}Z_j}.
+\]
+This is the \emph{Harris estimator}: total offspring divided by total parents. It is the MLE for any
+offspring distribution in the power-series family. The asymptotics are unusual. On the event of
+extinction, information stops growing, so $\hat R$ is \emph{not} consistent. Consistency holds
+conditional on non-extinction. Estimation from epidemic data is a non-i.i.d.\ problem, and Weeks~4--5
+return to it.
+
+% =============================================================
+\section{The deterministic SIR model}
+
+\subsection{Assumptions and equations}
+\citet{kermack1927} divide a closed population of size $N$ into susceptible ($S$), infectious ($I$) and
+removed ($R$) compartments, with $S+I+R=N$:
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=2.6cm,
+  box/.style={draw,thick,minimum size=1cm,rounded corners=2pt,font=\bfseries}]
+  \node[box,fill=orange!25] (S) {S};
+  \node[box,fill=uonblue!25,right=of S] (I) {I};
+  \node[box,fill=okgreen!25,right=of I] (R) {R};
+  \draw[->,thick] (S) -- node[above]{$\beta SI/N$} (I);
+  \draw[->,thick] (I) -- node[above]{$\gamma I$} (R);
+\end{tikzpicture}
+\end{center}
+\[
+\frac{dS}{dt}=-\beta\frac{SI}{N},\qquad
+\frac{dI}{dt}=\beta\frac{SI}{N}-\gamma I,\qquad
+\frac{dR}{dt}=\gamma I.
+\]
+The assumptions are:
+(i) the population is closed (no births, deaths or migration over the epidemic's time scale);
+(ii) mixing is homogeneous, so every pair of individuals is equally likely to meet;
+(iii) transmission is frequency-dependent: each infectious person makes $\beta$ effective contacts per unit time, and a fraction $S/N$ of them are with susceptibles;
+(iv) the infectious period is exponentially distributed with mean $1/\gamma$;
+(v) recovery gives permanent immunity, and there is no latent period (the SEIR model in Week~3 relaxes this).
+
+\subsection{Key results}
+\paragraph{Basic reproduction number.} An infectious person makes $\beta$ contacts per unit time for an expected time $1/\gamma$, so
+$\Ro=\beta/\gamma$. More generally $\Rt=\Ro S(t)/N$.
+
+\paragraph{Threshold theorem.} $dI/dt>0 \iff \Ro S/N>1$. An epidemic can start only if $\Ro S(0)/N>1$. Prevalence peaks
+exactly when $S$ falls to $N/\Ro$, the point at which $\Rt=1$.
+
+\paragraph{Early growth.} While $S\approx N$, $dI/dt\approx(\beta-\gamma)I$, so $I(t)\approx I_0e^{rt}$ with
+\[
+r=\gamma(\Ro-1)\quad\Longleftrightarrow\quad \Ro=1+r/\gamma .
+\]
+This is how $\Ro$ is usually estimated from an early epidemic curve: estimate $r$ from the data and $1/\gamma$ from clinical studies.
+
+\paragraph{Final size.} Divide $dS/dt$ by $dR/dt$: $dS/dR=-\Ro S/N$, so $S(t)=S(0)\exp\{-\Ro R(t)/N\}$. As $t\to\infty$, $I\to0$.
+Writing $z=R(\infty)/N$ and taking $S(0)\approx N$ gives
+\[
+\boxed{\;1-z=e^{-\Ro z}\;}
+\]
+The equation always has the root $z=0$. It has a second root in $(0,1)$ if and only if $\Ro>1$, and that root is the attack rate.
+Three consequences follow. The epidemic stops \emph{before} it runs out of susceptibles, because $S(\infty)>0$. The final size depends only on $\Ro$.
+And it is the same equation as the extinction equation $q=e^{-\Ro(1-q)}$ for a Poisson branching process, with $z=1-q$. This is no coincidence:
+see Exercise~\ref{ex:final}.
+
+\paragraph{Peak prevalence.} $I+S-(N/\Ro)\ln S$ is constant along trajectories. Evaluating it at $S=N/\Ro$ gives
+$I_{\max}\approx N\big(1-\tfrac{1+\ln\Ro}{\Ro}\big)$.
+
+\paragraph{Herd immunity threshold.} If a fraction $v$ is immune at the outset, an outbreak cannot grow when $\Ro(1-v)<1$, i.e.\ when
+$v>v_c=1-1/\Ro$. Note that $v_c$ is less than the final size $z$: an unmitigated epidemic overshoots the herd immunity threshold.
+
+\begin{example}[Reference epidemic]
+Take $N=1000$, $\beta=0.3$ per day, $\gamma=0.1$ per day (mean infectious period 10 days) and $I_0=1$. Then $\Ro=3$, $r=0.2$ per day,
+and the doubling time is $\ln2/0.2\approx3.5$ days. The final size solves $1-z=e^{-3z}$, giving $z=0.9405$: about 940 people are
+infected and 60 escape. Peak prevalence is $1000(1-(1+\ln3)/3)\approx300$; the numerical ODE solution peaks at 300.8 on day 38. The herd immunity threshold is
+$1-1/3=66.7\%$. See Figure~\ref{fig:sirode}.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_sir_ode.pdf}
+\caption{Deterministic SIR with $\Ro=3$. $S$ decreases, $I$ rises and then falls, and $R$ rises to $z N\approx940$. $I$ peaks when $S$ crosses $N/\Ro$ (dotted line).}
+\label{fig:sirode}
+\end{figure}
+
+% =============================================================
+\section{The stochastic SIR model}
+
+\subsection{Formulation as a Markov chain}
+Now let $(S(t),I(t))$ be a continuous-time Markov chain on the integers. In a short interval of length $h$:
+\begin{center}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Event} & \textbf{Transition} & \textbf{Rate} \\
+\midrule
+Infection & $(S,I)\to(S-1,I+1)$ & $\beta SI/N$ \\
+Recovery & $(S,I)\to(S,I-1)$ & $\gamma I$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+That is, $\Prob(\text{infection in }(t,t+h])=\beta SI h/N+o(h)$, and similarly for recovery. The ODE describes the \emph{expected} rate of
+change; the Markov chain makes each event a random draw. The chain can be simulated exactly:
+
+\begin{keybox}[Gillespie's direct method \citep{gillespie1977}]
+\begin{enumerate}[label=\arabic*.]
+  \item Compute the rates $a_1=\beta SI/N$ and $a_2=\gamma I$, and their sum $a_0=a_1+a_2$.
+  \item Draw the waiting time to the next event, $\tau\sim\text{Exp}(a_0)$, and set $t\leftarrow t+\tau$.
+  \item With probability $a_1/a_0$ the event is an infection; otherwise it is a recovery. Update $(S,I)$.
+  \item Repeat until $I=0$ or the time limit is reached.
+\end{enumerate}
+\end{keybox}
+
+\begin{lstlisting}
+gillespie_sir <- function(N, beta, gamma, I0, tmax) {
+  S <- N - I0; I <- I0; t <- 0; ts <- t; Is <- I
+  while (I > 0 && t < tmax) {
+    a1 <- beta * S * I / N; a2 <- gamma * I
+    t  <- t + rexp(1, a1 + a2)
+    if (runif(1) < a1 / (a1 + a2)) { S <- S - 1; I <- I + 1 } else I <- I - 1
+    ts <- c(ts, t); Is <- c(Is, I)
+  }
+  list(t = ts, I = Is, final = N - S)
+}
+\end{lstlisting}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_sir_stoch.pdf}
+\caption{Forty Gillespie runs with the same parameters as Figure~\ref{fig:sirode}, with the ODE solution shown in black. The runs that take off
+vary in timing (because of chance events early on) more than in shape. Roughly one third die out almost at once.}
+\label{fig:sirstoch}
+\end{figure}
+
+\subsection{Linking the stochastic SIR to branching processes}
+Early in the epidemic $S\approx N$, so each infectious person independently infects others at rate $\beta$ until recovering at rate
+$\gamma$. Each event is an infection with probability $\beta/(\beta+\gamma)=\Ro/(1+\Ro)$. The number of people the case infects is therefore
+\[
+\Prob(\xi=k)=\Big(\frac{\Ro}{1+\Ro}\Big)^k\frac{1}{1+\Ro},\qquad k=0,1,2,\dots
+\]
+a geometric distribution with mean $\Ro$. From the table above, its extinction probability is $q=1/\Ro$. This gives
+Whittle's threshold theorem:
+\[
+\Prob(\text{major outbreak})\approx 1-\Big(\frac{1}{\Ro}\Big)^{I_0}\quad(\Ro>1).
+\]
+With $\Ro=3$ and one index case, a major outbreak occurs with probability $2/3$. In 2000 simulations, 33.2\% of runs ended with fewer
+than 50 cases (theory: 33.3\%). The runs that took off infected 940 people on average, which matches the deterministic final size.
+The final-size distribution is therefore \emph{bimodal} (Figure~\ref{fig:final}). Its mean, about 627, is a size that almost never happens.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_final_size.pdf}
+\caption{Final size in 2000 stochastic SIR runs ($N=1000$, $\Ro=3$, $I_0=1$). The dashed line is the deterministic final size $zN$. There are two modes:
+minor outbreaks near zero, and major outbreaks centred close to $zN$.}
+\label{fig:final}
+\end{figure}
+
+\begin{beyondbox}[Going further: the deterministic model as a law of large numbers]
+\citet{kurtz1970} proved that if the stochastic SIR is run with proportions $(S/N,I/N)$, the paths converge in probability, uniformly on compact time
+intervals, to the ODE solution as $N\to\infty$, \emph{provided the initial number of infecteds is itself of order $N$}. A central limit theorem adds
+Gaussian fluctuations of order $\sqrt N$ around this limit. So the ODE describes a \emph{major} outbreak in a large population. It is not the average
+of all outbreaks, and it says nothing about the probability $1/\Ro$ that one infected person causes no outbreak at all. The two models
+answer different questions: the branching process for the start of an outbreak, and the ODE for its main body. See \citet{andersson2000} and \citet{britton2010}.
+\end{beyondbox}
+
+% =============================================================
+\section{Choosing between deterministic and stochastic models}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.8cm}XX@{}}
+\toprule
+& \textbf{Deterministic} & \textbf{Stochastic} \\
+\midrule
+Output & One trajectory for given inputs & A distribution of trajectories \\
+Best suited to & Large populations; the main body of an epidemic; long-term or endemic dynamics; exploring scenarios & Small populations; the early phase; elimination and fade-out; outbreak risk; data with substantial noise \\
+Example & SIR ODEs \citep{kermack1927} & Branching process; Markov-chain SIR; Reed--Frost \\
+Strengths & Analytical results (threshold, final size); cheap; easy to interpret & Captures chance, extinction and the spread of outcomes; gives likelihoods for inference \\
+Limitations & No chance events; no extinction; can predict ``fractions of an infected person'' & More computation; results are distributions, so harder to communicate; fewer closed-form results \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The two approaches complement each other. A useful rule: \emph{use a stochastic model when the outcome
+depends on small numbers}. That includes introductions, elimination, small communities and wards,
+and the tails of the distribution.
+
+% =============================================================
+\section{Models in public-health practice}
+
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[HIV and antiretroviral therapy.] \citet{granich2009} modelled universal ``test and treat'' in South Africa. They suggested that
+        annual testing with immediate ART could move HIV from epidemic to elimination phase. The paper drove the debate that
+        led to treatment-as-prevention, UNAIDS 90-90-90 targets and WHO's 2015 ``treat all'' guidance. Its assumptions were strongly
+        contested, which is a useful lesson in itself (Week~7).
+  \item[Herd immunity and vaccination.] The threshold $1-1/\Ro$ underlies coverage targets: about 95\% two-dose coverage for measles.
+        Models also explain why outbreaks happen above average national coverage: immunity gaps cluster geographically and socially (Week~6).
+  \item[Malaria and vector control.] The Ross--Macdonald framework showed that $\Ro$ is most sensitive to adult mosquito survival. This
+        is why insecticide-treated nets and indoor spraying, which kill adult mosquitoes, are so effective. \citet{bhatt2015} estimated that
+        interventions averted about 663 million clinical cases in Africa from 2000 to 2015, and that nets were the largest single contributor (Weeks~9--10).
+  \item[COVID-19.] Scenario models such as Imperial College Report~9 \citep{ferguson2020} compared unmitigated, mitigated and suppression
+        strategies against intensive-care capacity. The phrase ``flatten the curve'' came from this kind of work. Kenya, like most countries,
+        relied on local and international modelling groups to plan bed and oxygen capacity.
+  \item[Ebola, West Africa 2014: a cautionary tale.] A CDC projection \citep{meltzer2014} gave up to 1.4 million cases by January 2015 if
+        nothing changed. In fact about 28\,600 cases were reported over the whole epidemic. Was this a failure of modelling, or a scenario
+        projection that did its job by triggering the response? Both views are held by serious people.
+\end{description}
+
+% =============================================================
+\section{Critical perspectives: what models can and cannot do}
+
+This section is for seminar discussion. Expect examination questions that ask you to \emph{critically
+evaluate} a modelling claim; reproducing equations will not be enough.
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Assumptions are choices.} Homogeneous mixing is false in every real population. The question is whether it is \emph{importantly}
+        false for the question asked. Age structure matters for school closures; sexual networks matter for HIV; spatial structure matters for
+        Ebola. Heterogeneity usually \emph{lowers} the final size and the herd immunity threshold compared with the homogeneous SIR.
+  \item \textbf{Identifiability.} Early incidence identifies the growth rate $r$, not $\Ro$. Getting $\Ro$ requires the generation interval
+        distribution (via the Euler--Lotka relation). Under-reporting multiplies counts by an unknown factor, so it barely biases $r$ but badly biases
+        the attack rate. Different parameter combinations can fit the same data and still give very different counterfactuals.
+  \item \textbf{Types of uncertainty.} \emph{Stochastic} (chance events, Section~7); \emph{parametric} (estimation error); \emph{structural} (the
+        wrong model); and \emph{scenario} (future behaviour and policy). Statistics students are best placed to handle the first two. The last two
+        often dominate. Ensembles of independent models \citep{cramer2022} are one response to structural uncertainty.
+  \item \textbf{Validation is hard.} A projection that triggers intervention cannot be checked against what would have happened without it. Short-term
+        forecasts \emph{can} be scored, for example with proper scoring rules such as the weighted interval score. This is one reason forecasting hubs
+        concentrate on 1--4 week horizons.
+  \item \textbf{Communication and ethics.} A single headline number such as ``500\,000 deaths'' can be read as a forecast when it was a scenario.
+        Models also embody value judgements: which outcomes count (deaths, livelihoods, schooling) and whose contact patterns were measured
+        (often high-income settings). Using European contact matrices for Kenyan projections is a modelling choice, and it has consequences for equity.
+  \item \textbf{Reproducibility.} Policy-relevant models should come with open code and data. Much of the controversy over COVID-19 models was
+        about the code, not the epidemiology. The scripts in this course are written to be run and checked.
+\end{enumerate}
+
+% =============================================================
+\section{In-class activity: a transmission network for this class}
+
+In groups (5--7 minutes):
+\begin{enumerate}[label=\arabic*.]
+  \item Sketch how an infection might spread through this class if one student were infected. Who are your contacts? How often do you meet them?
+  \item Share your sketch with another group. What structure do the sketches have in common (friendship clusters, shared transport, seating)?
+  \item Repeat the coin game with transmission probabilities of 0.25, 0.5 and 0.75 per contact. Record the generation sizes.
+  \item Pool the results across groups. What proportion of chains died out by generation 3? Compare with the theory in Section~6 and Exercise~\ref{ex:binom}.
+\end{enumerate}
+\emph{Link to formal models:} your sketches are contact networks; the coin game is a branching process; pooling across groups is Monte Carlo estimation.
+
+% =============================================================
+\section{Exercises}
+\ifsolutions\else\emph{Worked solutions will be released after the tutorial.}\fi
+
+\begin{exercise}[Deterministic chain]
+Each case infects exactly $R=2$ others, and the generation interval is 5 days.
+(a) How many cases are there in generation $n$, and how many in total up to generation $n$?
+(b) After how many generations, and how many days, does the cumulative total first exceed one million?
+(c) Find the growth rate $r$ and the doubling time.
+\end{exercise}
+\solution{(a) $Z_n=2^n$ and $C_n=2^{n+1}-1$. (b) We need $2^{n+1}-1>10^6$, i.e.\ $n+1\ge20$ since $2^{20}=1\,048\,576$. So $n=19$ generations,
+about $95$ days. (c) $r=\ln2/5\approx0.139$ per day; the doubling time is $5$ days, one generation.}
+
+\begin{exercise}[The coin game]\label{ex:coin}
+Let $\xi\sim\text{Bin}(2,\tfrac12)$.
+(a) Find $G(s)$, $R$ and $\sigma^2$.
+(b) Compute $\Prob(Z_n=0)$ for $n=1,2,3$ exactly.
+(c) Show that $q=1$.
+(d) Show that $\E Z_n=1$ for all $n$ while $\Prob(Z_n>0)\to0$. Explain in words how both can hold.
+\end{exercise}
+\solution{(a) $G(s)=\big(\tfrac{1+s}{2}\big)^2$, $R=1$, $\sigma^2=2\cdot\tfrac12\cdot\tfrac12=\tfrac12$.
+(b) $q_1=G(0)=\tfrac14$; $q_2=G(\tfrac14)=(\tfrac58)^2=\tfrac{25}{64}$; $q_3=G(\tfrac{25}{64})=(\tfrac{89}{128})^2=\tfrac{7921}{16384}\approx0.4835$.
+(c) $G(s)-s=\tfrac14(1-s)^2$, whose only root is $s=1$. So $q=1$; equivalently, apply the extinction theorem with $R=1$.
+(d) $\E Z_n=R^n=1$. Since $\E Z_n=\Prob(Z_n>0)\,\E[Z_n\mid Z_n>0]$, the conditional mean is $1/\Prob(Z_n>0)\to\infty$. Almost all chains die out, and
+the rare survivors are very large. The mean is a poor summary of a heavily skewed distribution.}
+
+\begin{exercise}[General binomial offspring]\label{ex:binom}
+Let $\xi\sim\text{Bin}(2,p)$.
+(a) Show that for $p>\tfrac12$ the extinction probability is $q=\big((1-p)/p\big)^2$.
+(b) Evaluate $q$ for $p=0.75$, with one index case and with three.
+(c) For $p=0.25$, $0.5$ and $0.75$, compute $\Prob(Z_3=0)$. Compare with your class data.
+\end{exercise}
+\solution{(a) Solve $(1-p+ps)^2=s$. Taking square roots, $1-p+ps=\sqrt s$. Put $u=\sqrt s$: then $pu^2-u+(1-p)=0$, with roots $u=1$ and $u=(1-p)/p$.
+For $p>\tfrac12$ the smaller root lies in $[0,1)$, so $q=((1-p)/p)^2$.
+(b) $q=(1/3)^2=1/9\approx0.111$; with three index cases, $q^3=1/729\approx0.0014$.
+(c) Iterate $q_{n+1}=G(q_n)$ from $q_0=0$. For $p=0.25$: $0.5625,\ 0.8789,\ 0.9406$. For $p=0.5$: $0.25,\ 0.3906,\ 0.4835$.
+For $p=0.75$: $0.0625,\ 0.0954,\ 0.1048$.}
+
+\begin{exercise}[Poisson offspring]
+Let $\xi\sim\text{Poisson}(R)$.
+(a) Use convexity of $G$ to show that $s=G(s)$ has a root in $(0,1)$ if and only if $R>1$.
+(b) For $R=2$, compute $q$ to three decimal places by fixed-point iteration, starting at $q_0=0$.
+(c) Show that $1-q$ satisfies the SIR final-size equation with $\Ro=R$.
+\end{exercise}
+\solution{(a) Let $h(s)=G(s)-s$. Then $h(1)=0$, $h(0)=e^{-R}>0$, $h$ is convex, and $h'(1)=R-1$. If $R>1$, $h$ is increasing at $1$, so it is
+negative just below $1$, and it has a root in $(0,1)$ by the intermediate value theorem. If $R\le1$, convexity gives $h'(s)\le h'(1)\le0$ on $[0,1]$,
+so $h$ is non-increasing and $h(s)\ge h(1)=0$. The only root is then $s=1$ (strictly, $h>0$ on $[0,1)$).
+(b) $0,\ 0.135,\ 0.177,\ 0.193,\ 0.199,\ 0.202,\ \dots\to q\approx0.203$.
+(c) Put $z=1-q$ in $q=e^{-R(1-q)}$: this gives $1-z=e^{-Rz}$.}
+
+\begin{exercise}[Reference SIR epidemic]
+Take $N=10\,000$, a mean infectious period of 5 days, and an early doubling time of 4 days.
+(a) Estimate $r$, $\gamma$, $\beta$ and $\Ro$.
+(b) Find the final size, peak prevalence and herd immunity threshold.
+(c) Modify the R script to check your answers numerically.
+\end{exercise}
+\solution{(a) $r=\ln2/4\approx0.173$ per day and $\gamma=0.2$ per day. Then $\Ro=1+r/\gamma\approx1.87$ and $\beta=\Ro\gamma\approx0.373$ per day.
+(b) Iterate $z=1-e^{-1.87z}$ to get $z\approx0.75$, about 7500 people. Peak prevalence: $10\,000\,(1-(1+\ln1.87)/1.87)\approx1300$. The herd immunity
+threshold is $1-1/1.87\approx46\%$. (c) Set \texttt{N <- 1e4; gamma <- 0.2; beta <- 0.373} and compare \texttt{tail(ode\_out\$R,1)} and \texttt{max(ode\_out\$I)}.}
+
+\begin{exercise}[Deriving the final-size relation]\label{ex:final}
+(a) Starting from the SIR ODEs, derive $S(\infty)=S(0)e^{-\Ro R(\infty)/N}$. State every step where you use $I(\infty)=0$.
+(b) With $S(0)=N(1-\varepsilon)$, $\varepsilon\to0$, show that $z=0$ is the only solution in $[0,1]$ when $\Ro\le1$.
+(c) Explain informally why the branching process extinction equation and the final-size equation coincide. \emph{Hint:} an individual escapes infection if none
+of the infected people ``reaches'' them. The number who reach a given susceptible is approximately Poisson with mean $\Ro z$.
+\end{exercise}
+\solution{(a) $\frac{dS}{dR}=\frac{-\beta SI/N}{\gamma I}=-\frac{\Ro S}{N}$, so $\ln\frac{S(t)}{S(0)}=-\frac{\Ro}{N}(R(t)-R(0))$ with $R(0)=0$. Let
+$t\to\infty$: $S$ is decreasing and bounded below, so it has a limit. Since $I\to0$, $R(\infty)=N-S(\infty)$.
+(b) $f(z)=1-z-e^{-\Ro z}$ has $f(0)=0$ and is concave, with $f'(0)=\Ro-1\le0$. So $f<0$ on $(0,1]$, and $z=0$ is the only root.
+(c) A susceptible escapes with probability $e^{-\Ro z}$, since each of the $zN$ infected people independently infects them with probability about $\Ro/N$.
+So $1-z=e^{-\Ro z}$. Reading backwards in time, ``escaping infection'' corresponds to ``the backward chain of infectors dies out''. This duality is
+made rigorous in random-graph models; see \citet{diekmann2013}.}
+
+\begin{exercise}[Stochastic SIR and Whittle's theorem]
+(a) In the stochastic SIR with $S\approx N$, show that the index case infects $k$ people with probability $\big(\tfrac{\Ro}{1+\Ro}\big)^k\tfrac{1}{1+\Ro}$.
+(b) Hence find $q$. Find $\Prob(\text{major outbreak})$ when $\Ro=3$ and $I_0=1,2,5$.
+(c) A health officer says: ``Our model predicts 627 cases, the mean of 2000 simulations.'' Criticise this statement using Figure~\ref{fig:final}.
+\end{exercise}
+\solution{(a) Each event affecting the index case is an infection (rate $\beta$) or its recovery (rate $\gamma$). By the memoryless property, the event is an
+infection with probability $\beta/(\beta+\gamma)=\Ro/(1+\Ro)$, independently of earlier events. Exactly $k$ infections followed by a recovery gives the
+geometric distribution. (b) $G(s)=1/(1+\Ro(1-s))$, and $s=G(s)$ gives $\Ro s^2-(1+\Ro)s+1=0$, i.e.\ $(\Ro s-1)(s-1)=0$, so $q=1/\Ro$.
+For $\Ro=3$: $1-1/3=0.667$, $1-1/9=0.889$, $1-1/243=0.996$.
+(c) The final-size distribution is bimodal: about $1/3$ of runs give almost no cases and about $2/3$ give about 940. The mean of 627 almost never happens.
+Report the probability of a major outbreak and the size distribution given that one occurs.}
+
+\begin{exercise}[Inference for a branching process]
+Successive generation sizes observed in an outbreak were $1,3,5,12,20$.
+(a) Assuming Poisson offspring, write down the likelihood and derive the MLE of $R$.
+(b) Compute $\hat R$ and an approximate 95\% Wald interval.
+(c) Name two assumptions that make this interval too narrow in practice.
+\end{exercise}
+\solution{(a) $L(R)=\prod_{j=0}^{3}\frac{(RZ_j)^{Z_{j+1}}e^{-RZ_j}}{Z_{j+1}!}$, so $\ell'(R)=\sum Z_{j+1}/R-\sum Z_j=0$, giving $\hat R=\sum_{j=1}^{4}Z_j/\sum_{j=0}^{3}Z_j$.
+(b) $\hat R=40/21\approx1.905$. The Fisher information is $\sum Z_j/R$, so $\widehat{\text{se}}=\sqrt{1.905/21}\approx0.301$ and the 95\% CI is $(1.32,\,2.49)$.
+(c) Overdispersion: a negative binomial offspring distribution inflates the variance, by a factor $1+R/k$. Also, generations are not observed
+directly but reconstructed from dates; there is under-reporting; and the sample is conditioned on the outbreak being noticed, i.e.\ having grown. That last point biases $\hat R$ upwards.}
+
+% =============================================================
+\section{Seminar discussion questions}
+Prepare a short (5-minute) contribution on one of these. There are no single correct answers.
+\begin{enumerate}[label=\textbf{D\arabic*.}]
+  \item ``All models are wrong.'' Pick a public-health decision from Kenya or the region (e.g.\ COVID-19 curfews, malaria net distribution, HPV vaccination)
+        and argue whether the models used were \emph{usefully} wrong.
+  \item Was the 2014 CDC Ebola projection a failure? Distinguish forecast, projection and scenario in your answer.
+  \item When the stochastic and deterministic SIR give different answers, which should a policy-maker trust? Does your answer depend on the population size, the stage of the
+        epidemic, or the decision being made?
+  \item Superspreading means most introductions fizzle out. Does that make an outbreak easier or harder to control? Consider surveillance, tracing and communication.
+  \item Many published $\Ro$ values come from high-income settings. What problems arise in transferring them, and contact matrices, to sub-Saharan African populations? What data would you collect?
+  \item As statisticians, which parts of the modelling workflow (estimation, uncertainty, validation, communication) do you think are most neglected?
+\end{enumerate}
+
+% =============================================================
+\section{Reading and resources}
+
+\paragraph{Required before next week.} \citet{thomas2001}, Chapters 1--2. Next week: probability models and the deterministic modelling process.
+
+\paragraph{Written assignment.} A one-page reflection on outbreak modelling. A suggested angle is any of D1--D6 above. Support your claims with at
+least two references from this handout.
+
+\paragraph{Core textbooks.}
+\citet{keeling2008}: the standard applied text, with code. \citet{vynnycky2010}: very accessible, with spreadsheet models. \citet{anderson1991}: the classic.
+\citet{diekmann2013}: rigorous, ideal for statisticians. \citet{andersson2000}: stochastic models and their statistical analysis, the most relevant to this MSc.
+
+\paragraph{Key papers (annotated).}
+\begin{itemize}
+  \item \citet{kermack1927}: the original SIR paper. Read the introduction and the threshold result.
+  \item \citet{lloydsmith2005}: superspreading and overdispersed offspring distributions.
+  \item \citet{wallinga2007}: how growth rates relate to $\Ro$ through the generation interval.
+  \item \citet{fraser2004}: which features make an outbreak controllable.
+  \item \citet{heesterbeek2015} and \citet{metcalf2017}: reviews of the field's achievements and challenges.
+  \item \citet{holmdahl2020}: a two-page essay on what COVID-19 models could and could not tell us.
+\end{itemize}
+
+\paragraph{Code.} \texttt{R/week01\_intro/week01\_intro\_figures.R} reproduces every figure and number in this handout, and checks theory against
+simulation with \texttt{stopifnot}. Try changing $\beta$, $\gamma$ and $N$, and swap the offspring distribution.
+
+% =============================================================
+\begin{thebibliography}{99}\small
+\bibitem[Anderson and May(1991)]{anderson1991} Anderson RM, May RM (1991). \emph{Infectious Diseases of Humans: Dynamics and Control}. Oxford University Press.
+\bibitem[Andersson and Britton(2000)]{andersson2000} Andersson H, Britton T (2000). \emph{Stochastic Epidemic Models and Their Statistical Analysis}. Lecture Notes in Statistics 151, Springer.
+\bibitem[Bhatt et al.(2015)]{bhatt2015} Bhatt S, Weiss DJ, Cameron E, et al. (2015). The effect of malaria control on \emph{Plasmodium falciparum} in Africa between 2000 and 2015. \emph{Nature} 526:207--211.
+\bibitem[Box(1976)]{box1976} Box GEP (1976). Science and statistics. \emph{Journal of the American Statistical Association} 71:791--799.
+\bibitem[Britton(2010)]{britton2010} Britton T (2010). Stochastic epidemic models: a survey. \emph{Mathematical Biosciences} 225:24--35.
+\bibitem[Cramer et al.(2022)]{cramer2022} Cramer EY, Ray EL, Lopez VK, et al. (2022). Evaluation of individual and ensemble probabilistic forecasts of COVID-19 mortality in the United States. \emph{PNAS} 119:e2113561119.
+\bibitem[Diekmann et al.(1990)]{diekmann1990} Diekmann O, Heesterbeek JAP, Metz JAJ (1990). On the definition and the computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous populations. \emph{Journal of Mathematical Biology} 28:365--382.
+\bibitem[Diekmann et al.(2013)]{diekmann2013} Diekmann O, Heesterbeek H, Britton T (2013). \emph{Mathematical Tools for Understanding Infectious Disease Dynamics}. Princeton University Press.
+\bibitem[Ferguson et al.(2020)]{ferguson2020} Ferguson NM, Laydon D, Nedjati-Gilani G, et al. (2020). \emph{Report 9: Impact of non-pharmaceutical interventions (NPIs) to reduce COVID-19 mortality and healthcare demand}. Imperial College London.
+\bibitem[Fraser et al.(2004)]{fraser2004} Fraser C, Riley S, Anderson RM, Ferguson NM (2004). Factors that make an infectious disease outbreak controllable. \emph{PNAS} 101:6146--6151.
+\bibitem[Gillespie(1977)]{gillespie1977} Gillespie DT (1977). Exact stochastic simulation of coupled chemical reactions. \emph{Journal of Physical Chemistry} 81:2340--2361.
+\bibitem[Granich et al.(2009)]{granich2009} Granich RM, Gilks CF, Dye C, De Cock KM, Williams BG (2009). Universal voluntary HIV testing with immediate antiretroviral therapy as a strategy for elimination of HIV transmission: a mathematical model. \emph{Lancet} 373:48--57.
+\bibitem[Guerra et al.(2017)]{guerra2017} Guerra FM, Bolotin S, Lim G, et al. (2017). The basic reproduction number ($R_0$) of measles: a systematic review. \emph{Lancet Infectious Diseases} 17:e420--e428.
+\bibitem[Heesterbeek et al.(2015)]{heesterbeek2015} Heesterbeek H, Anderson RM, Andreasen V, et al. (2015). Modeling infectious disease dynamics in the complex landscape of global health. \emph{Science} 347:aaa4339.
+\bibitem[Holmdahl and Buckee(2020)]{holmdahl2020} Holmdahl I, Buckee C (2020). Wrong but useful -- what Covid-19 epidemiologic models can and cannot tell us. \emph{New England Journal of Medicine} 383:303--305.
+\bibitem[Keeling and Rohani(2008)]{keeling2008} Keeling MJ, Rohani P (2008). \emph{Modeling Infectious Diseases in Humans and Animals}. Princeton University Press.
+\bibitem[Kermack and McKendrick(1927)]{kermack1927} Kermack WO, McKendrick AG (1927). A contribution to the mathematical theory of epidemics. \emph{Proceedings of the Royal Society of London A} 115:700--721.
+\bibitem[Kurtz(1970)]{kurtz1970} Kurtz TG (1970). Solutions of ordinary differential equations as limits of pure jump Markov processes. \emph{Journal of Applied Probability} 7:49--58.
+\bibitem[Lloyd-Smith et al.(2005)]{lloydsmith2005} Lloyd-Smith JO, Schreiber SJ, Kopp PE, Getz WM (2005). Superspreading and the effect of individual variation on disease emergence. \emph{Nature} 438:355--359.
+\bibitem[Meltzer et al.(2014)]{meltzer2014} Meltzer MI, Atkins CY, Santibanez S, et al. (2014). Estimating the future number of cases in the Ebola epidemic -- Liberia and Sierra Leone, 2014--2015. \emph{MMWR Supplements} 63(3):1--14.
+\bibitem[Metcalf and Lessler(2017)]{metcalf2017} Metcalf CJE, Lessler J (2017). Opportunities and challenges in modeling emerging infectious diseases. \emph{Science} 357:149--152.
+\bibitem[Thomas and Weber(2001)]{thomas2001} Thomas JC, Weber DJ (eds) (2001). \emph{Epidemiologic Methods for the Study of Infectious Diseases}. Oxford University Press.
+\bibitem[Vynnycky and White(2010)]{vynnycky2010} Vynnycky E, White RG (2010). \emph{An Introduction to Infectious Disease Modelling}. Oxford University Press.
+\bibitem[Wallinga and Lipsitch(2007)]{wallinga2007} Wallinga J, Lipsitch M (2007). How generation intervals shape the relationship between growth rates and reproductive numbers. \emph{Proceedings of the Royal Society B} 274:599--604.
+\bibitem[Whittle(1955)]{whittle1955} Whittle P (1955). The outcome of a stochastic epidemic -- a note on Bailey's paper. \emph{Biometrika} 42:116--122.
+\bibitem[Woolhouse et al.(1997)]{woolhouse1997} Woolhouse MEJ, Dye C, Etard J-F, et al. (1997). Heterogeneities in the transmission of infectious agents: implications for the design of control programs. \emph{PNAS} 94:338--342.
+\end{thebibliography}
+
+\end{document}
