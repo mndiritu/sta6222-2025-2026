@@ -1,0 +1,469 @@
+% -------------------------------------------------------------
+% STA 6222 – Week 2 student handout: Classical Epidemic Models – the SIR Framework
+% Build (from this folder):  make            -> student + solutions PDFs
+% Figures/numbers: Rscript R/week02_sir/week02_sir_figures.R  (repo root)
+% -------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\newcommand{\handoutweek}{Week 2}
+\input{../handout-preamble}
+
+\begin{document}
+
+% =============================================================
+\begin{tcolorbox}[colback=uonblue,colframe=uonblue,coltext=white,arc=0pt,boxsep=8pt]
+{\small University of Nairobi \textbullet{} MSc Statistics (Medical Statistics) \textbullet{} 2025--2026}\\[4pt]
+{\LARGE\bfseries Week 2: Classical Epidemic Models -- the SIR Framework}\\[4pt]
+{\large Student handout\ifsolutions{} -- with solutions\fi}
+\end{tcolorbox}
+
+\paragraph{How to use this handout.} It accompanies the Week~2 lecture and the interactive module
+\texttt{docs/week02\_sir\_module.html}. Week~1 introduced the SIR model alongside its stochastic counterpart. This week we study the
+deterministic SIR model on its own, in depth. We cover how to write it down correctly, which quantities control its behaviour, how to analyse it without solving
+it explicitly, and where its assumptions fail. Boxes marked \emph{Going further} go beyond the lecture: the original Kermack--McKendrick
+approximation, the generality of the final-size relation, and critical readings for seminar discussion. Every figure and number comes from
+\texttt{R/week02\_sir/week02\_sir\_figures.R}.
+
+\begin{keybox}[By the end of Week 2 you should be able to]
+\begin{enumerate}[label=\arabic*.]
+  \item State the SIR model and its assumptions, in counts and in proportions, and explain the units of $\beta$ and $\gamma$.
+  \item Derive $\Ro=\beta/\gamma$ and the threshold condition, and interpret $\beta=c\,p$.
+  \item Define the effective reproduction number $R_e(t)=\Ro s(t)$ and show that prevalence peaks when $R_e=1$.
+  \item Analyse the model in the $(s,i)$ phase plane using its conserved quantity.
+  \item Derive the final-size relation and explain why an unmitigated epidemic overshoots the herd immunity threshold.
+  \item Solve the model numerically, and recognise the effect of step size.
+  \item Explain how interventions that change $\beta$ alter the peak, its timing and the final size.
+  \item Critically assess the assumptions of homogeneous mixing, a closed population, permanent immunity and determinism.
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+
+% =============================================================
+\section{From Week 1 to Week 2}
+
+Deterministic models give one trajectory for given inputs; stochastic models give a distribution of trajectories (Week~1). In a large population, once an outbreak
+has taken off, the deterministic SIR model describes its course well. More precisely, it is the law-of-large-numbers limit of the stochastic model, conditional on a
+major outbreak. This week we use it to understand the logic of epidemics: why they grow, why they turn, and why they stop before everyone is infected.
+
+\begin{beyondbox}[Going further: ``deterministic'' does not mean ``average'']
+The deterministic curve is often described as the average of many stochastic runs. That is only approximately true. With $\Ro=3$ and one index case, about a third of
+stochastic outbreaks die out almost at once (Week~1). The average over \emph{all} runs therefore has a lower, broader peak than the ODE curve. The ODE describes a
+\emph{typical major outbreak} in a large population, not the mean of all outbreaks.
+\end{beyondbox}
+
+% =============================================================
+\section{Kermack and McKendrick (1927)}
+
+Kermack and McKendrick asked: why does an epidemic end while susceptible people remain? Their answer was that transmission depends on the \emph{density} of
+susceptibles. As susceptibles are depleted, each case produces fewer new cases, and once this falls below one the epidemic declines \citep{kermack1927}. They
+compared their theory with deaths from the 1905--06 plague epidemic in Bombay (now Mumbai). Their paper is more general than the model that carries their name:
+they allowed infectiousness and recovery to depend on the time since infection. The SIR ODEs are the special case of constant infectiousness and an exponentially
+distributed infectious period \citep{breda2012}.
+
+\subsection{Assumptions}
+\begin{enumerate}[label=(A\arabic*)]
+  \item \textbf{Closed population}: no births, deaths from other causes, or migration during the epidemic, so $S+I+R=N$ is constant.
+  \item \textbf{Homogeneous mixing}: every individual is equally likely to contact every other.
+  \item \textbf{Permanent immunity}: removed individuals never become susceptible again. ``Removed'' covers recovery with immunity, isolation and death.
+  \item \textbf{No latent period}: infected individuals are immediately infectious. Week~3 relaxes this with the SEIR model.
+  \item \textbf{Exponential infectious period}: individuals leave $I$ at constant rate $\gamma$, so the infectious period is Exp$(\gamma)$ with mean $D=1/\gamma$.
+  \item \textbf{Determinism and continuity}: compartments are treated as continuous quantities that change smoothly. This is reasonable when numbers are large.
+\end{enumerate}
+
+% =============================================================
+\section{The SIR equations}
+
+\subsection{Two ways to write the model}
+In \textbf{counts}, with \emph{frequency-dependent} transmission:
+\[
+\frac{dS}{dt}=-\beta\frac{SI}{N},\qquad
+\frac{dI}{dt}=\beta\frac{SI}{N}-\gamma I,\qquad
+\frac{dR}{dt}=\gamma I.
+\]
+Dividing by $N$ and writing $s=S/N$, $i=I/N$, $r=R/N$ gives the \textbf{proportions} form used in the lecture slides:
+\[
+\frac{ds}{dt}=-\beta s i,\qquad
+\frac{di}{dt}=\beta s i-\gamma i,\qquad
+\frac{dr}{dt}=\gamma i,\qquad s+i+r=1 .
+\]
+The slides write $\beta SI$ with $S$ and $I$ understood as proportions; that is this second form. The two forms are equivalent. Mixing them up, for example by
+writing $\beta SI$ with $S$ and $I$ as counts but keeping $\beta$ from the proportions model, inflates the transmission rate by a factor of $N$.
+
+\begin{keybox}[Interpreting the terms]
+\begin{itemize}
+  \item $\beta s i$ (or $\beta SI/N$) is the \emph{total} rate of new infections in the population. Each infectious person makes $\beta$ effective contacts per unit time; a fraction $s$ of them are with
+        susceptibles.
+  \item The rate for a \emph{particular} susceptible--infectious pair is $\beta/N$, not $\beta$. The force of infection on one susceptible is $\lambda=\beta i$.
+  \item $\gamma i$ is the rate at which infectives leave $I$. It appears with a minus sign in $di/dt$ and a plus sign in $dr/dt$, which is why $s+i+r$ stays constant.
+\end{itemize}
+\end{keybox}
+
+\subsection{Units and the meaning of $\beta$}
+$\beta$ has units of time$^{-1}$: it is the number of effective (transmitting) contacts made by one infectious person per unit time in a fully susceptible population.
+It is \emph{not} a per-contact probability. Decomposing it,
+\[
+\beta=c\times p,
+\]
+where $c$ is the number of contacts per person per unit time and $p$ the probability that a contact between a susceptible and an infectious person transmits. With $c=10$ contacts per
+day and $p=0.05$, $\beta=0.5$ day$^{-1}$. $\beta$ therefore mixes \emph{behaviour} ($c$: crowding, schools, markets, distancing) with \emph{biology and protection} ($p$: pathogen
+infectiousness, masks, condoms, hygiene). $\gamma$ also has units of time$^{-1}$, with $1/\gamma$ the mean infectious period.
+
+\subsection{Frequency- versus density-dependent transmission}
+An alternative is \emph{density-dependent} transmission, $dS/dt=-\beta' SI$ with $S,I$ as counts. Then each infective contacts $\beta' N$ people per unit time, so the contact rate grows with
+population size, and $\Ro=\beta' N/\gamma$. Frequency dependence ($\beta SI/N$) assumes the number of contacts per person does not depend on population size. This is usually more
+realistic for human infections, since people in a city of 4 million do not meet 100 times as many people as villagers. Density dependence is often used for animal populations and
+some environmental transmission. The choice determines whether $\Ro$ depends on $N$, and so whether there is a critical population size below which a disease cannot invade.
+
+\subsection{Nondimensionalisation: only $\Ro$ matters}
+Measure time in units of the mean infectious period, $\tau=\gamma t$. Then
+\[
+\frac{ds}{d\tau}=-\Ro\, s\, i,\qquad \frac{di}{d\tau}=(\Ro s-1)\,i .
+\]
+The shape of the epidemic, including peak height, final size and the threshold, depends on $\beta$ and $\gamma$ only through $\Ro=\beta/\gamma$. The parameter $\gamma$ only sets the time scale.
+Two diseases with the same $\Ro$ but infectious periods of 5 and 10 days follow the same curve in $\tau$; the second simply takes twice as long. This is a recurring modelling technique:
+rescale first, to see how many parameters really matter.
+
+% =============================================================
+\section{The basic and effective reproduction numbers}
+
+\subsection{$\Ro$ and the threshold}
+Factor the infective equation: $di/dt=i(\beta s-\gamma)$. Infections grow if and only if $\beta s>\gamma$, i.e.\ $\Ro s>1$. At the start $s\approx1$, so
+\[
+\Ro=\frac{\beta}{\gamma}=\beta\times D .
+\]
+This is the expected number of secondary cases from one infective in a fully susceptible population: $\beta$ infections per unit time, for an expected time $D$.
+\begin{itemize}
+  \item $\Ro>1$: an epidemic can occur.
+  \item $\Ro<1$: infections decline from the start.
+  \item $\Ro=1$: the critical case, with no growth in the linearised model.
+\end{itemize}
+Early growth is exponential with rate $r=\beta-\gamma=\gamma(\Ro-1)$, and doubling time $\ln2/r$. With $\beta=0.5$, $\gamma=0.2$ we get $\Ro=2.5$, $r=0.3$ day$^{-1}$, and a doubling time of 2.3 days.
+
+\subsection{The effective reproduction number}
+\begin{definition}
+The \emph{effective reproduction number} is $R_e(t)=\Ro\,s(t)$: the expected number of secondary cases from one infective at time $t$, given the current susceptible fraction.
+\end{definition}
+Since $di/dt=\gamma i\,(R_e(t)-1)$, prevalence rises while $R_e>1$, peaks \emph{exactly} when $R_e=1$ (i.e.\ $s=1/\Ro$), and falls afterwards (Figure~\ref{fig:re}). In practice $R_e$
+(often written $R_t$) also changes with behaviour, interventions and season, through $\beta$. Its real-time estimation is a central task in outbreak response (Week~5).
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{fig_r0_curves.pdf}\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{fig_re.pdf}\end{minipage}
+\caption{Left: $i(t)$ for $\Ro=1.2,\,2.5,\,5$ with $\gamma=0.2$ (5-day infectious period) and $i(0)=0.001$. Right: for $\Ro=2.5$, $R_e(t)=\Ro s(t)$ falls through 1 exactly at the peak of $i(t)$.}
+\label{fig:re}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\Ro$ & Peak prevalence & Day of peak & Final size $z$ & HIT $1-1/\Ro$ & Overshoot $z-\text{HIT}$ \\
+\midrule
+1.2 & 1.6\% & 102 & 31.7\% & 16.7\% & 15.0\% \\
+2.5 & 23.4\% & 24 & 89.3\% & 60.0\% & 29.3\% \\
+5.0 & 47.8\% & 11 & 99.3\% & 80.0\% & 19.3\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+HIT is the herd immunity threshold. Two points from this table are easy to misread on a graph. With $\Ro=1.2$ the curve looks almost flat, yet nearly a third of the population is eventually infected. The
+epidemic is slow and low, not small. With $\Ro=5$, ``nearly half'' refers to the \emph{peak prevalence}: 48\% infectious at the same time. The final size is over 99\%.
+
+% =============================================================
+\section{Phase-plane analysis}
+
+Because $s+i+r=1$, the system is two-dimensional, and we can study it in the $(s,i)$ plane without solving it in time. Dividing the equations,
+\[
+\frac{di}{ds}=\frac{\beta s i-\gamma i}{-\beta s i}=-1+\frac{1}{\Ro s}.
+\]
+Integrating gives a \textbf{conserved quantity} (first integral):
+\[
+V(s,i)=s+i-\frac{1}{\Ro}\ln s=\text{constant along trajectories}.
+\]
+\begin{itemize}
+  \item \textbf{Equilibria.} Every point with $i=0$ is an equilibrium (disease-free states). There is no endemic equilibrium, because nothing replenishes susceptibles.
+  \item \textbf{Direction.} $s$ always decreases. $i$ increases for $s>1/\Ro$ and decreases for $s<1/\Ro$. Every trajectory therefore peaks on the line $s=1/\Ro$ (Figure~\ref{fig:phase}).
+  \item \textbf{Peak.} Equating $V$ at the start $(s_0,i_0)$ and at the peak $(1/\Ro,i_{\max})$ gives
+        $i_{\max}=s_0+i_0-\frac{1}{\Ro}\big(1+\ln(\Ro s_0)\big)$. With $s_0\to1$, $i_0\to0$ this is $1-(1+\ln\Ro)/\Ro$.
+  \item \textbf{Prior immunity.} Starting with fewer susceptibles ($s_0<1$) lowers and delays the peak. If $s_0<1/\Ro$ there is no epidemic at all: this is herd immunity.
+\end{itemize}
+In the script, $V$ varies by less than $10^{-10}$ along a numerically computed trajectory, which is a useful check on any ODE solver.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_phase.pdf}
+\caption{Phase plane for $\Ro=2.5$. Trajectories start at different initial susceptible fractions $s_0$ (with some prior immunity), move right to left, and all peak on $s=1/\Ro=0.4$.
+The shaded triangle $s+i\le1$ is the feasible region.}
+\label{fig:phase}
+\end{figure}
+
+% =============================================================
+\section{Final size and overshoot}
+
+\subsection{The final-size relation}
+From $ds/dr=-\Ro s$ we get $s(t)=s_0e^{-\Ro(r(t)-r_0)}$. As $t\to\infty$, $i\to0$. With $r_0=0$ this gives the exact relation
+\[
+\ln\frac{s_0}{s_\infty}=\Ro\,(1-s_\infty),
+\]
+and with $s_0\to1$ the familiar form for the attack rate $z=1-s_\infty$:
+\[
+\boxed{\;1-z=e^{-\Ro z}\;}
+\]
+For $\Ro=2.5$, $z=0.893$. The approximation $s_0\to1$ matters when $\Ro$ is near 1. With $i_0=0.001$ and $\Ro=1.2$, the exact relation gives $z=0.3175$ (matching the ODE), while the
+approximate form gives $0.3137$.
+
+\subsection{Why the epidemic overshoots}
+The herd immunity threshold is $v_c=1-1/\Ro$. It is the immune fraction at which $R_e=1$, so prevalence peaks exactly when cumulative infection reaches $v_c$. But at that moment many people are
+still infectious, and they go on infecting others while $R_e<1$. The final size therefore always exceeds the threshold (Figure~\ref{fig:overshoot}).
+\begin{proposition}
+For $\Ro>1$, the final size satisfies $z>1-1/\Ro$.
+\end{proposition}
+\begin{proof}
+Let $f(z)=1-z-e^{-\Ro z}$. Then $f(0)=0$, $f'(0)=\Ro-1>0$, and $f$ is concave, so it is positive on $(0,z^*)$ and negative beyond its positive root $z^*$. At $z_h=1-1/\Ro$,
+$f(z_h)=1/\Ro-e^{-(\Ro-1)}>0$ because $e^{x}>1+x$ with $x=\Ro-1$. Hence $z_h<z^*$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\linewidth]{fig_overshoot.pdf}
+\caption{Final size, herd immunity threshold and peak prevalence as functions of $\Ro$. The gap between the solid and dashed lines is the overshoot: infections that occur after the
+population has passed the herd immunity threshold.}
+\label{fig:overshoot}
+\end{figure}
+
+\begin{discbox}[Discussion: ``letting it burn'' to herd immunity]
+Overshoot is why reaching herd immunity through unmitigated infection costs more than the threshold suggests. With $\Ro=2.5$, 60\% must be immune to stop growth, but 89\% are infected.
+Overshoot can be reduced by measures that lower $\beta$ around the peak and are then relaxed gradually. What does this imply for the ``herd immunity strategies'' debated in 2020? What else
+(waning immunity, heterogeneity, severity) changes the calculation?
+\end{discbox}
+
+\begin{beyondbox}[Going further: the final size does not depend on the infectious-period distribution]
+For the general Kermack--McKendrick model, where infectiousness varies arbitrarily with time since infection, and for SEIR-type models, the final-size relation is still $1-z=e^{-\Ro z}$, provided mixing is homogeneous and the
+population closed \citep{ma2006}. The \emph{timing} and the \emph{peak} depend on these details; the \emph{total} does not. Final size is therefore a robust target for estimation (Week~5),
+whereas peak height depends heavily on the model. Heterogeneous mixing \emph{does} change the final size, and usually lowers it \citep{britton2020}.
+\end{beyondbox}
+
+% =============================================================
+\section{Solving the SIR model}
+
+\subsection{Is there a closed-form solution?}
+The phase-plane solution $i(s)$ is explicit, but $s(t)$ is not: it requires inverting an integral that has no elementary form. A parametric exact solution exists \citep{harko2014}, but in
+practice we solve the equations numerically.
+
+\subsection{Numerical solution}
+The simplest scheme is Euler's method with step $\Delta t$:
+\[
+s_{n+1}=s_n-\beta s_ni_n\Delta t,\qquad i_{n+1}=i_n+(\beta s_ni_n-\gamma i_n)\Delta t .
+\]
+Euler is first-order: its error is proportional to $\Delta t$. For $\Ro=2.5$ ($\gamma=0.2$, $i_0=0.001$) the true peak is 0.2339. Euler gives 0.2651 with $\Delta t=2$ days, 0.2495 with 1 day,
+0.2415 with 0.5 days, 0.2354 with 0.1 days and 0.2340 with 0.01 days. Euler with daily steps overstates the peak by 7\%. Use an adaptive solver: \texttt{deSolve::ode} in R
+(\texttt{lsoda}), or \texttt{scipy.integrate.solve\_ivp} in Python.
+
+\begin{lstlisting}
+library(deSolve)
+sir <- function(t, y, p) with(as.list(c(y, p)), {
+  list(c(-beta * s * i, beta * s * i - gamma * i, gamma * i))
+})
+out <- ode(c(s = 0.999, i = 0.001, r = 0), times = seq(0, 200, 0.5), func = sir,
+           parms = c(beta = 0.5, gamma = 0.2))
+\end{lstlisting}
+
+\begin{beyondbox}[Going further: Kermack and McKendrick's sech$^2$ approximation]
+Without computers, \citet{kermack1927} approximated the removal rate. Writing $i=1-s-r$ and $s=s_0e^{-\Ro r}$ gives one equation, $dr/dt=\gamma\big(1-r-s_0e^{-\Ro r}\big)$. Expanding the
+exponential to second order (valid when $\Ro r$ is small throughout, i.e.\ $\Ro$ close to 1) gives a Riccati equation whose solution is
+\[
+\frac{dr}{dt}\approx\frac{\gamma\alpha^2}{2s_0\Ro^2}\,\operatorname{sech}^2\!\Big(\frac{\alpha\gamma t}{2}-\phi\Big),\quad
+\alpha=\sqrt{(s_0\Ro-1)^2+2s_0\Ro^2(1-s_0)},\quad \phi=\operatorname{artanh}\frac{s_0\Ro-1}{\alpha}.
+\]
+This symmetric bell curve is the origin of the famous fit to weekly Bombay plague deaths, $dR/dt=890\operatorname{sech}^2(0.2t-3.4)$. Figure~\ref{fig:km} shows that it is accurate for
+$\Ro=1.1$ (maximum error 7\%) and poor for $\Ro=2.5$ (52\%). \citet{bacaer2012} revisited the Bombay data and showed that the plague was a seasonal rat--flea epidemic, so the good fit came partly by chance.
+This is a cautionary tale about judging a model by goodness of fit alone.
+\end{beyondbox}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_km.pdf}
+\caption{Exact removal rate $dr/dt$ (solid) and the Kermack--McKendrick sech$^2$ approximation (dashed) for $\Ro=1.1$ and $\Ro=2.5$.}
+\label{fig:km}
+\end{figure}
+
+% =============================================================
+\section{Interventions in the SIR model}
+
+Interventions act on the parameters. Reducing contacts or transmission per contact lowers $\beta$, and so $R_e(t)=\beta s(t)/\gamma$. Faster isolation or treatment raises $\gamma$. Vaccination before the epidemic
+lowers $s_0$. The timing and duration of an intervention matter as much as its strength (Figure~\ref{fig:interv}). With $\Ro=2.5$ and a 30\% reduction in $\beta$ from day 25:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenario & Peak prevalence & Day of peak & Final size \\
+\midrule
+No intervention & 23.4\% & 47 & 89.3\% \\
+$\beta$ reduced 30\% from day 25 (permanent) & 10.9\% & 63 & 71.3\% \\
+$\beta$ reduced 30\% on days 25--55 only & 18.8\% & 64 & 87.4\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The temporary measure delays and lowers the peak (``flattening the curve'') but barely changes the final size. When it is lifted, most of the population is still susceptible, so
+$R_e$ jumps back above 1 and the epidemic resumes. A permanent reduction is equivalent to an epidemic with $\Ro=1.75$, so the final size drops to 71\%. Flattening buys time, for
+hospital capacity, treatments or vaccines. Reducing the final size needs sustained changes or immunity. Week~7 develops control strategies in detail.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\linewidth]{fig_intervention.pdf}
+\caption{$\Ro=2.5$, $i_0=10^{-6}$. A 30\% reduction in $\beta$ from day 25, permanent (solid) or for 30 days only (dashed). The shaded band is days 25--55.}
+\label{fig:interv}
+\end{figure}
+
+% =============================================================
+\section{Strengths, limitations and extensions}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule
+\textbf{Strengths} & \textbf{Limitations} \\
+\midrule
+Transparent: two parameters, interpretable rates & Homogeneous mixing ignores households, age, networks and space \\
+Exact results: threshold, peak, final size, herd immunity & Closed population: no births, deaths or migration, so no endemicity \\
+Shows the logic of control (lower $R_e$ below 1) & Permanent immunity: no waning or reinfection \\
+Foundation for SEIR, SIRS, SVIR and vector-borne models & Exponential infectious period; no latent period \\
+Large-population limit of the stochastic model & Deterministic: no fade-out, no chance, fractional people \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Each limitation is lifted by an extension later in the course: SEIR adds a latent class (Week~3); births and deaths give endemic equilibria; SIRS adds waning immunity; stochastic models add chance
+(Weeks~1 and 4); vaccination is covered in Week~7; heterogeneous mixing and networks in Crash Unit B. A good habit is to ask, of every assumption, \emph{does relaxing it change the answer to my
+question?}
+
+% =============================================================
+\section{Critical perspectives}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Heterogeneity and herd immunity.} With heterogeneous contact rates, the most-connected people tend to be infected first, so immunity accumulates where it matters most. \citet{britton2020}
+        showed that with age and activity structure, the disease-induced herd immunity level for SARS-CoV-2 could be well below the homogeneous $1-1/\Ro$. Vaccine-induced herd immunity, which is
+        not targeted by contact rate, still needs the homogeneous threshold.
+  \item \textbf{Is $\Ro$ a property of the pathogen?} $\Ro=c\,p\,D$ contains behaviour ($c$) and setting, not only biology. The same pathogen has different $\Ro$ in different places. ``The $\Ro$ of measles'' is a
+        shorthand.
+  \item \textbf{Fitting is not validation.} The Bombay plague fit \citep{bacaer2012} shows that a model can match data closely for the wrong reasons. A good fit is necessary but not sufficient; mechanisms
+        should be checked independently.
+  \item \textbf{What the parameters mean in data.} In surveillance data, ``removed'' often means ``reported'' or ``isolated'', not ``recovered''. Linking $R(t)$ to observed counts needs an observation
+        model (Week~5).
+\end{enumerate}
+
+% =============================================================
+\section{Exercises}
+\ifsolutions\else\emph{Worked solutions will be released after the tutorial.}\fi
+
+\begin{exercise}[Building $\beta$ and $\Ro$]
+People make $c=10$ contacts per day; each contact between a susceptible and an infective transmits with probability $p=0.05$; the infectious period averages 5 days.
+(a) Find $\beta$, $\gamma$, $\Ro$, the early growth rate and the doubling time.
+(b) Mask use reduces $p$ by 40\%. Find the new $\Ro$ and final size, and compare with (a).
+(c) What reduction in contacts $c$ alone would bring $\Ro$ to 1?
+\end{exercise}
+\solution{(a) $\beta=0.5$ day$^{-1}$, $\gamma=0.2$ day$^{-1}$, $\Ro=2.5$, $r=0.3$ day$^{-1}$, doubling time $\ln2/0.3=2.3$ days.
+(b) $p=0.03$, so $\beta=0.3$ and $\Ro=1.5$. The final size falls from $z=0.893$ to $0.583$.
+(c) We need $c\,p\,D=1$, i.e.\ $c=1/(0.05\times5)=4$: a 60\% reduction, equal to the herd immunity threshold $1-1/\Ro$.}
+
+\begin{exercise}[Units and scaling]
+(a) Starting from the counts model with $\beta SI/N$, derive the proportions model.
+(b) In the density-dependent model $dS/dt=-\beta'SI$, find $\Ro$. Show that there is a critical population size $N_c$ below which the infection cannot invade.
+(c) A student writes $dS/dt=-\beta SI$ with $S,I$ as counts and $\beta=0.5$ day$^{-1}$, for $N=10\,000$. What is the implied $\Ro$ if $\gamma=0.2$? What went wrong?
+\end{exercise}
+\solution{(a) Divide each equation by $N$; $\beta SI/N^2=\beta si$.
+(b) $\Ro=\beta'N/\gamma>1\iff N>N_c=\gamma/\beta'$.
+(c) The implied $\Ro$ is $\beta N/\gamma=25\,000$, which is absurd. A frequency-dependent $\beta$ was used in a density-dependent formula. The fix is to divide by $N$ or to work in proportions.}
+
+\begin{exercise}[Nondimensionalisation]
+Using $\tau=\gamma t$, show that the SIR model depends only on $\Ro$. Two diseases have $\Ro=2$, with infectious periods of 4 and 12 days. Compare their peak prevalence, final size and time to peak.
+\end{exercise}
+\solution{$d/d\tau=\gamma^{-1}d/dt$, which gives $ds/d\tau=-\Ro si$ and $di/d\tau=(\Ro s-1)i$. Peak prevalence ($1-(1+\ln2)/2=0.153$) and final size ($0.797$) are identical.
+The 12-day disease takes 3 times as long to peak, because time scales with $1/\gamma$.}
+
+\begin{exercise}[Peak and phase plane]
+(a) Derive the conserved quantity $V=s+i-\Ro^{-1}\ln s$, and use it to find $i_{\max}$ for general $(s_0,i_0)$.
+(b) Evaluate $i_{\max}$ for $\Ro=1.2$, $2.5$ and $5$ with $s_0\to1$, and compare with the table in Section~4.
+(c) 40\% of a population is immune before an outbreak of a disease with $\Ro=2.5$. Is there an epidemic? What if 70\% are immune?
+\end{exercise}
+\solution{(a) $di/ds=-1+1/(\Ro s)$; integrating gives $i+s-\Ro^{-1}\ln s=$ const. At the peak $s=1/\Ro$, so $i_{\max}=s_0+i_0-\Ro^{-1}(1+\ln(\Ro s_0))$.
+(b) $0.0147$, $0.2335$, $0.4781$, matching the numerical peaks ($0.0156$, $0.2339$, $0.4783$). The small differences are due to $i_0=0.001$.
+(c) $s_0=0.6$: $\Ro s_0=1.5>1$, so yes, there is an epidemic, with peak $0.6-0.4(1+\ln1.5)=0.0378$ (ignoring $i_0$). $s_0=0.3$: $\Ro s_0=0.75<1$, so there is no epidemic.}
+
+\begin{exercise}[Final size and overshoot]
+(a) Derive $\ln(s_0/s_\infty)=\Ro(1-s_\infty)$ from the SIR equations.
+(b) For $\Ro=2$, solve $1-z=e^{-2z}$ by fixed-point iteration $z\leftarrow1-e^{-2z}$ from $z=0.5$, and find the overshoot.
+(c) Prove that $z>1-1/\Ro$ for all $\Ro>1$.
+\end{exercise}
+\solution{(a) $ds/dr=-\beta si/(\gamma i)=-\Ro s$, so $s=s_0e^{-\Ro(r-r_0)}$. As $t\to\infty$, $i\to0$ and $r_\infty=1-s_\infty$. With $r_0=0$, take logs.
+(b) $0.5\to0.632\to0.718\to0.762\to0.782\to\dots\to z=0.797$. The overshoot is $0.797-0.5=0.297$.
+(c) See the proof in Section~6.2.}
+
+\begin{exercise}[Euler's method by hand]
+With $\beta=0.5$, $\gamma=0.2$, $s_0=0.99$, $i_0=0.01$:
+(a) take one Euler step of $\Delta t=1$ day;
+(b) explain why Euler with large steps overestimates the peak here;
+(c) why is the conserved quantity $V$ a useful check on a numerical solver?
+\end{exercise}
+\solution{(a) $\beta s i=0.00495$ and $\gamma i=0.002$, so $s_1=0.98505$ and $i_1=0.01295$.
+(b) During the growth phase, Euler uses the rate at the start of each step, ignoring the depletion of $s$ within the step. Infection is therefore overestimated and the peak is too high: $0.2651$ vs $0.2339$
+with $\Delta t=2$ in our example.
+(c) The exact solution keeps $V$ constant, so drift in $V$ measures numerical error without knowing the true solution.}
+
+\begin{exercise}[Temporary versus permanent control]
+(a) Using the script or the interactive module, explain why a 30-day 30\% reduction in $\beta$ lowers the peak but hardly changes the final size.
+(b) Show that a permanent 30\% reduction of $\beta$ from the start is equivalent to an epidemic with $\Ro=1.75$, and compute its final size.
+(c) Propose a timing for a temporary measure that minimises the final size, and justify it using overshoot.
+\end{exercise}
+\solution{(a) When the measure is lifted most people are still susceptible, so $R_e$ returns above 1 and the epidemic resumes. The final size is governed by $\Ro$ and $s$ when control ends.
+(b) $\Ro'=0.7\times2.5=1.75$. Solving $1-z=e^{-1.75z}$ gives $z=0.713$. This matches the script's 71.3\%: with $i_0=10^{-6}$, almost no one has been infected by day 25, so starting then is effectively starting at the beginning.
+(c) Apply the measure around the peak, when $s$ is near $1/\Ro$. Suppressing transmission then reduces the overshoot, i.e.\ the infections that occur after $R_e$ has fallen below 1. Lifting it once $s\approx1/\Ro$ leaves $R_e\le1$, so there is no rebound.
+This is the principle behind ``optimal'' timing results. In practice it is hard to achieve because $s$ is uncertain.}
+
+\begin{exercise}[The Kermack--McKendrick approximation]
+(a) Show that $dr/dt=\gamma\big(1-r-s_0e^{-\Ro r}\big)$.
+(b) Expand $e^{-\Ro r}$ to second order and show that the result is a Riccati equation $dr/dt=a+br-cr^2$, giving $a$, $b$ and $c$.
+(c) Explain why the approximation fails for $\Ro=2.5$.
+\end{exercise}
+\solution{(a) $dr/dt=\gamma i=\gamma(1-s-r)$, with $s=s_0e^{-\Ro r}$.
+(b) $a=\gamma(1-s_0)$, $b=\gamma(s_0\Ro-1)$, $c=\gamma s_0\Ro^2/2$. Its solution is the sech$^2$ formula in Section~7.
+(c) The expansion needs $\Ro r$ small throughout the epidemic. For $\Ro=2.5$, $\Ro z\approx2.2$, so the quadratic truncation is badly wrong (52\% error at the peak).}
+
+% =============================================================
+\section{Seminar discussion questions}
+\begin{enumerate}[label=\textbf{D\arabic*.}]
+  \item ``Every epidemic burns out on its own.'' In what sense is this true for the SIR model, and why is it misleading as a policy statement?
+  \item The SIR model has no endemic equilibrium. Which infections in Kenya are endemic, and which model feature is needed to explain them?
+  \item Choose one assumption (A1--A6). Describe an infection for which it is badly wrong, and predict how relaxing it would change the peak and the final size.
+  \item The lecture called $\Ro$ ``a fixed property of the pathogen''. Argue for and against this statement.
+  \item Kermack and McKendrick's model fitted the Bombay plague data well, yet the mechanism was wrong. What does this imply for using goodness of fit to choose between models?
+\end{enumerate}
+
+% =============================================================
+\section{Reading and resources}
+
+\paragraph{Required.} \citet{kermack1927}: read the introduction and the threshold result. \citet{hethcote2000}, Sections 1--2: a clear survey of SIR-type models.
+
+\paragraph{Recommended.} \citet{brauer2005}: a modern reading of the Kermack--McKendrick model. \citet{ma2006}: generality of the final-size relation. \citet{bacaer2012}: the Bombay plague revisited.
+\citet{keeling2008} and \citet{vynnycky2010}: textbook treatments with code.
+
+\paragraph{Lab and next week.} Run \texttt{R/week02\_sir/week02\_sir\_figures.R} and the interactive module \texttt{docs/week02\_sir\_module.html}, which has an SIR explorer with an intervention control and a quiz.
+Next week: SEIR models and the latent period. Bring a laptop with R or Python.
+
+% =============================================================
+\begin{thebibliography}{99}\small
+\bibitem[Baca{\"e}r(2012)]{bacaer2012} Baca{\"e}r N (2012). The model of Kermack and McKendrick for the plague epidemic in Bombay and the type reproduction number with seasonality. \emph{Journal of Mathematical Biology} 64:403--422.
+\bibitem[Brauer(2005)]{brauer2005} Brauer F (2005). The Kermack--McKendrick epidemic model revisited. \emph{Mathematical Biosciences} 198:119--131.
+\bibitem[Breda et al.(2012)]{breda2012} Breda D, Diekmann O, de Graaf WF, Pugliese A, Vermiglio R (2012). On the formulation of epidemic models (an appraisal of Kermack and McKendrick). \emph{Journal of Biological Dynamics} 6:103--117.
+\bibitem[Britton et al.(2020)]{britton2020} Britton T, Ball F, Trapman P (2020). A mathematical model reveals the influence of population heterogeneity on herd immunity to SARS-CoV-2. \emph{Science} 369:846--849.
+\bibitem[Harko et al.(2014)]{harko2014} Harko T, Lobo FSN, Mak MK (2014). Exact analytical solutions of the Susceptible-Infected-Recovered (SIR) epidemic model and of the SIR model with equal death and birth rates. \emph{Applied Mathematics and Computation} 236:184--194.
+\bibitem[Hethcote(2000)]{hethcote2000} Hethcote HW (2000). The mathematics of infectious diseases. \emph{SIAM Review} 42:599--653.
+\bibitem[Keeling and Rohani(2008)]{keeling2008} Keeling MJ, Rohani P (2008). \emph{Modeling Infectious Diseases in Humans and Animals}. Princeton University Press.
+\bibitem[Kermack and McKendrick(1927)]{kermack1927} Kermack WO, McKendrick AG (1927). A contribution to the mathematical theory of epidemics. \emph{Proceedings of the Royal Society of London A} 115:700--721.
+\bibitem[Ma and Earn(2006)]{ma2006} Ma J, Earn DJD (2006). Generality of the final size formula for an epidemic of a newly invading infectious disease. \emph{Bulletin of Mathematical Biology} 68:679--702.
+\bibitem[Vynnycky and White(2010)]{vynnycky2010} Vynnycky E, White RG (2010). \emph{An Introduction to Infectious Disease Modelling}. Oxford University Press.
+\end{thebibliography}
+
+\end{document}

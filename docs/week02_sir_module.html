@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STA 6222: The SIR Framework</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- MathJax for Formula Rendering -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            startup: { typeset: true } // typeset on load; tab switches re-typeset
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: white; border: 2px solid currentColor; cursor: pointer; margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #cbd5e1; border-radius: 2px; }
+        input[type=range]:focus { outline: none; }
+
+        .prose h1 { font-size: 1.875rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .prose h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: 1rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: 700; color: #334155; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .prose p { margin-bottom: 1rem; color: #475569; line-height: 1.6; }
+        .prose ul { list-style-type: none; padding-left: 0; margin-bottom: 1rem; }
+        .prose li { margin-bottom: 0.5rem; }
+        .prose strong { color: #0f172a; font-weight: 600; }
+        .prose table { width: 100%; font-size: 0.875rem; margin-bottom: 1.5rem; border-collapse: collapse; }
+        .prose th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
+        .prose td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: top; }
+        .callout { background-color: #f1f5f9; border-left: 4px solid #3b82f6; padding: 1rem; margin: 1.5rem 0; border-radius: 0 0.5rem 0.5rem 0; }
+        .checklist-item { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .checklist-item i { color: #16a34a; margin-top: 0.25rem; flex-shrink: 0; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium pr-4 border-r border-slate-700">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Portal
+                    </a>
+                    <div class="font-bold text-xl tracking-tight text-blue-400">STA 6222</div>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="switchTab('guide')" id="btn-guide" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 bg-slate-800 text-white">
+                        <i data-lucide="book" class="w-4 h-4"></i> <span class="hidden sm:inline">Study Guide</span>
+                    </button>
+                    <button onclick="switchTab('simulator')" id="btn-simulator" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="activity" class="w-4 h-4"></i> <span class="hidden sm:inline">Lab Simulator</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="btn-quiz" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> <span class="hidden sm:inline">Quiz</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- TAB 1: STUDY GUIDE -->
+            <div id="tab-guide" class="tab-content active">
+                <div class="max-w-4xl mx-auto bg-white p-6 md:p-12 rounded-xl shadow-sm border border-slate-200 prose">
+                    <h1>Classical Epidemic Models: The SIR Framework</h1>
+                    <div class="text-slate-500 mb-8 pb-8 border-b border-slate-100">
+                        Week 2 Study Guide | STA 6222 | Dr. Moses Ndiritu
+                        <a href="Lecture_02_Classical_Epidemic_Models_SIR.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
+                    </div>
+
+                    <h2>1. Kermack &amp; McKendrick (1927)</h2>
+                    <p>Why does an epidemic end while susceptibles remain? Because transmission depends on the <strong>supply of susceptibles</strong>: as they are depleted, each case produces fewer new cases, and once that falls below one the epidemic declines. Kermack and McKendrick compared their theory with the 1905–06 Bombay plague.</p>
+                    <h3>Assumptions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Closed population</strong><p class="text-sm text-slate-600 mt-1 mb-0">No births, deaths or migration: $S + I + R = N$.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Homogeneous mixing</strong><p class="text-sm text-slate-600 mt-1 mb-0">Everyone is equally likely to meet everyone else.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Permanent immunity</strong><p class="text-sm text-slate-600 mt-1 mb-0">Removed people never become susceptible again.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>No latent period; exponential infectious period</strong><p class="text-sm text-slate-600 mt-1 mb-0">Infectious at once; leave $I$ at constant rate $\gamma$ (mean $D = 1/\gamma$).</p></div>
+                    </div>
+
+                    <h2>2. The SIR Equations</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="border border-slate-200 p-5 rounded-lg">
+                            <h3 style="margin-top:0; color: #2563eb;">Counts</h3>
+                            <div class="bg-slate-50 p-2 rounded text-center text-sm">$$\frac{dS}{dt} = -\beta\frac{SI}{N},\quad \frac{dI}{dt} = \beta\frac{SI}{N} - \gamma I,\quad \frac{dR}{dt} = \gamma I$$</div>
+                        </div>
+                        <div class="border border-slate-200 p-5 rounded-lg">
+                            <h3 style="margin-top:0; color: #9333ea;">Proportions ($s = S/N$, …)</h3>
+                            <div class="bg-slate-50 p-2 rounded text-center text-sm">$$\frac{ds}{dt} = -\beta s i,\quad \frac{di}{dt} = \beta s i - \gamma i,\quad \frac{dr}{dt} = \gamma i$$</div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-blue-800 mb-1">Reading the terms correctly</h4>
+                        <p class="text-blue-700 text-sm m-0">$\beta s i$ is the <strong>total</strong> rate of new infections. Each infective makes $\beta$ effective contacts per unit time, and a fraction $s$ of them are with susceptibles. The force of infection on one susceptible is $\lambda = \beta i$, and the rate for a single susceptible–infective pair is $\beta/N$. Don't use $\beta SI$ with counts unless $\beta$ is redefined (density dependence): mixing the two forms inflates transmission by a factor of $N$.</p>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$\beta = c \times p$ (per day):</strong> contacts per day × probability of transmission per contact. <span class="text-sm text-slate-500">10 contacts/day × 5% = 0.5 per day. $c$ is behaviour (crowding, distancing); $p$ is biology and protection (masks, hygiene).</span></li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$\gamma = 1/D$ (per day):</strong> recovery or removal rate. <span class="text-sm text-slate-500">A 5-day infectious period gives $\gamma = 0.2$.</span></li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>Only $R_0$ shapes the curve:</strong> with $\tau = \gamma t$, $ds/d\tau = -R_0 s i$ and $di/d\tau = (R_0 s - 1) i$. <span class="text-sm text-slate-500">$\gamma$ only sets the time scale.</span></li>
+                    </ul>
+
+                    <h2>3. $R_0$ and $R_e(t)$</h2>
+                    <p>Factor $di/dt = i(\beta s - \gamma)$: infections grow iff $R_0 s &gt; 1$. At the start $s \approx 1$, giving</p>
+                    <div class="text-center text-lg font-bold mb-4">$$R_0 = \frac{\beta}{\gamma} = \beta D, \qquad R_e(t) = R_0\, s(t), \qquad r = \gamma(R_0 - 1)$$</div>
+                    <div class="callout"><strong>The peak happens exactly when $R_e = 1$</strong>, i.e. when $s = 1/R_0$. After that, every case produces fewer than one new case and prevalence falls, even though many people are still susceptible.</div>
+                    <table>
+                        <tr><th>$R_0$</th><th>Peak prevalence</th><th>Day of peak*</th><th>Final size</th><th>HIT $1 - 1/R_0$</th></tr>
+                        <tr><td>1.2</td><td>1.6%</td><td>102</td><td>31.7%</td><td>16.7%</td></tr>
+                        <tr><td>2.5</td><td>23.4%</td><td>24</td><td>89.3%</td><td>60.0%</td></tr>
+                        <tr><td>5.0</td><td>47.8%</td><td>11</td><td>99.3%</td><td>80.0%</td></tr>
+                    </table>
+                    <p class="text-sm text-slate-500 -mt-4">*$\gamma = 0.2$ (5-day infectious period), $i_0 = 0.001$. With $R_0 = 1.2$ the curve looks flat, yet 32% are eventually infected: the epidemic is slow, not small.</p>
+
+                    <h2>4. Phase Plane and Peak</h2>
+                    <p>Because $s + i + r = 1$, the dynamics live in the $(s, i)$ plane. Dividing the equations gives $di/ds = -1 + 1/(R_0 s)$, so</p>
+                    <div class="text-center text-lg font-bold mb-4">$$V = s + i - \frac{1}{R_0}\ln s \ \text{ is conserved}, \qquad i_{\max} = 1 - \frac{1 + \ln R_0}{R_0}$$</div>
+                    <p>Every point with $i = 0$ is an equilibrium. There is no endemic equilibrium, because nothing replenishes susceptibles. If prior immunity makes $s_0 &lt; 1/R_0$, there is no epidemic: this is herd immunity.</p>
+
+                    <h2>5. Final Size and Overshoot</h2>
+                    <div class="text-center text-lg font-bold mb-4">$$1 - z = e^{-R_0 z} \qquad (\text{exact: } \ln(s_0/s_\infty) = R_0(1 - s_\infty))$$</div>
+                    <p>The epidemic <strong>overshoots</strong> the herd immunity threshold: $z &gt; 1 - 1/R_0$ for every $R_0 &gt; 1$. At the peak many people are still infectious, and they keep infecting others while $R_e &lt; 1$. With $R_0 = 2.5$, 60% immunity stops growth, but 89% end up infected.</p>
+
+                    <h2>6. Interventions</h2>
+                    <ul class="space-y-3 mt-4">
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Lower $\beta$</strong> (distancing, masks): reduces $R_e$ while the measure is in place.</span></li>
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Raise $\gamma$</strong> (isolation, treatment): shortens infectiousness.</span></li>
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Lower $s_0$</strong> (vaccination before the epidemic): reduces fuel.</span></li>
+                    </ul>
+                    <div class="callout"><strong>Timing matters.</strong> In the simulator ($R_0 = 2.5$, 0.1% initially infected), a 30% cut in $\beta$ for 30 days from day 5 lowers the peak from 23% to 15% and delays it from day 24 to day 42, but the final size only falls from 89% to 86%: the epidemic resumes when the measure is lifted. Start the same measure on day 15, close to the peak, and the final size falls to 78%, because it cuts the <em>overshoot</em>. A permanent cut ($R_0 \to 1.75$) gives 71%. Try it in the Lab Simulator.</div>
+
+                    <h2>7. Strengths and Limitations</h2>
+                    <table>
+                        <tr><th>Strengths</th><th>Limitations</th></tr>
+                        <tr><td>Two interpretable parameters; exact threshold, peak and final size</td><td>Homogeneous mixing; no households, age or networks</td></tr>
+                        <tr><td>Shows the logic of control</td><td>Closed population: no endemicity</td></tr>
+                        <tr><td>Foundation for SEIR, SIRS, SVIR, vector models</td><td>Permanent immunity; no latent period</td></tr>
+                        <tr><td>Large-population limit of the stochastic model</td><td>Deterministic: no fade-out or chance</td></tr>
+                    </table>
+
+                    <h2 class="border-t border-slate-200 pt-8 mt-8">Exam Checklist</h2>
+                    <div class="bg-green-50 border border-green-100 p-6 rounded-xl">
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you write the SIR model in counts and in proportions, and explain the units of $\beta$ and $\gamma$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you derive $R_0 = \beta/\gamma$ and the threshold condition from $di/dt$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you show that prevalence peaks when $R_e = 1$ and derive $i_{\max}$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you derive the final-size relation and prove that the epidemic overshoots the HIT?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you explain why a temporary measure flattens the curve but hardly changes the final size?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you name each SIR assumption and the extension that relaxes it?</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LAB SIMULATOR -->
+            <div id="tab-simulator" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Controls -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-1 space-y-5">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="p-1 bg-blue-100 rounded text-blue-600"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></span>
+                            Build $\beta$ and $\gamma$
+                        </h3>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-c" class="text-sm font-medium text-slate-700">Contacts per day ($c$)</label><span id="val-c" class="text-sm font-bold text-blue-600 bg-blue-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-c" min="1" max="20" step="1" value="10" class="w-full text-blue-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-p" class="text-sm font-medium text-slate-700">P(transmission per contact) ($p$)</label><span id="val-p" class="text-sm font-bold text-blue-600 bg-blue-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-p" min="0.005" max="0.2" step="0.005" value="0.05" class="w-full text-blue-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-D" class="text-sm font-medium text-slate-700">Infectious period ($D = 1/\gamma$)</label><span id="val-D" class="text-sm font-bold text-green-600 bg-green-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-D" min="1" max="14" step="0.5" value="5" class="w-full text-green-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-v" class="text-sm font-medium text-slate-700">Immune before the epidemic</label><span id="val-v" class="text-sm font-bold text-purple-600 bg-purple-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-v" min="0" max="0.9" step="0.05" value="0" class="w-full text-purple-600">
+                        </div>
+
+                        <div class="pt-5 border-t border-slate-100">
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 mb-3">
+                                <input type="checkbox" id="input-int" class="w-4 h-4 accent-amber-600"> Intervention: reduce $\beta$
+                            </label>
+                            <div id="int-controls" class="space-y-4 opacity-50">
+                                <div>
+                                    <div class="flex justify-between mb-2"><label for="input-red" class="text-sm text-slate-700">Reduction</label><span id="val-red" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded"></span></div>
+                                    <input type="range" id="input-red" min="0.05" max="0.9" step="0.05" value="0.3" class="w-full text-amber-600">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-2"><label for="input-start" class="text-sm text-slate-700">Start day</label><span id="val-start" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded"></span></div>
+                                    <input type="range" id="input-start" min="0" max="120" step="1" value="5" class="w-full text-amber-600">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-2"><label for="input-dur" class="text-sm text-slate-700">Duration</label><span id="val-dur" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded"></span></div>
+                                    <input type="range" id="input-dur" min="5" max="365" step="5" value="30" class="w-full text-amber-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-slate-100">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wide mb-3">Parameters</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">$\beta = cp$ (per day)</div><div id="out-beta" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">$R_0 = \beta D$</div><div id="out-r0" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Growth $r$ (per day)</div><div id="out-r" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Doubling time</div><div id="out-td" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualizer -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
+                        <div class="flex flex-wrap gap-3 justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-800">SIR Explorer</h3>
+                            <div class="flex bg-slate-100 p-1 rounded-lg">
+                                <button onclick="setView('time')" id="btn-view-time" class="view-btn px-3 py-1 text-sm rounded-md transition-all">s, i, r</button>
+                                <button onclick="setView('re')" id="btn-view-re" class="view-btn px-3 py-1 text-sm rounded-md transition-all">$R_e(t)$</button>
+                                <button onclick="setView('phase')" id="btn-view-phase" class="view-btn px-3 py-1 text-sm rounded-md transition-all">Phase plane</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg border border-slate-200 mb-3">
+                            <canvas id="sir-canvas" width="720" height="340" class="w-full" role="img" aria-label="SIR model chart"></canvas>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4 text-sm">
+                            <button onclick="pinCurve()" class="px-3 py-1 rounded-md bg-slate-800 text-white hover:bg-slate-900 flex items-center gap-1"><i data-lucide="pin" class="w-4 h-4"></i> Pin this $i(t)$</button>
+                            <button onclick="loadPreset()" class="px-3 py-1 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Compare $R_0$ = 1.2, 2.5, 5 (lecture)</button>
+                            <button onclick="clearPins()" class="px-3 py-1 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Clear pins</button>
+                            <span id="pin-note" class="text-slate-500 self-center"></span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg">
+                                <div class="text-blue-800 font-bold mb-1">Peak</div>
+                                <div id="out-peak" class="text-2xl font-bold text-blue-600">--</div>
+                                <div id="out-peakday" class="text-xs text-blue-600 mt-1"></div>
+                            </div>
+                            <div class="bg-purple-50 border border-purple-100 p-4 rounded-lg">
+                                <div class="text-purple-800 font-bold mb-1">Final size</div>
+                                <div id="out-z" class="text-2xl font-bold text-purple-600">--</div>
+                                <div id="out-zformula" class="text-xs text-purple-600 mt-1"></div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg">
+                                <div class="text-amber-800 font-bold mb-1">Herd immunity</div>
+                                <div id="out-hit" class="text-2xl font-bold text-amber-600">--</div>
+                                <div id="out-over" class="text-xs text-amber-700 mt-1"></div>
+                            </div>
+                        </div>
+                        <p id="sim-note" class="mt-4 text-sm text-slate-500 italic"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUIZ -->
+            <div id="tab-quiz" class="tab-content">
+                <div class="max-w-2xl mx-auto space-y-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-800">Self-Assessment Quiz</h2>
+                        <p class="text-slate-600">Test your understanding of the SIR framework.</p>
+                        <p id="quiz-score" class="text-sm font-medium text-blue-600 mt-2"></p>
+                    </div>
+                    <div id="quiz-container" class="space-y-6"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+        <p>MSc Statistics (Medical Statistics Option) | 2025/2026</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- STATE & CONFIG ---
+        const I0 = 0.001, TMAX = 365, DT = 0.1;
+        const state = { view: 'time', run: null, pins: [], quiz: { answered: {} } };
+        const C = { s: '#d97706', i: '#2563eb', r: '#16a34a', re: '#dc2626', navy: '#0f172a', grid: '#e2e8f0', axis: '#94a3b8', text: '#475569', pins: ['#9333ea', '#0891b2', '#be185d'] };
+
+        const quizQuestions = [
+            { id: 1, q: "People make 10 contacts per day, each transmitting with probability 0.05, and are infectious for 5 days. What is $R_0$?",
+              options: [{ text: "0.5", correct: false }, { text: "2.5", correct: true }, { text: "5", correct: false }, { text: "50", correct: false }],
+              hint: "$\\beta = cp = 0.5$ per day and $R_0 = \\beta D = 0.5 \\times 5 = 2.5$." },
+            { id: 2, q: "In the proportions model $ds/dt = -\\beta s i$, what is the force of infection on a single susceptible?",
+              options: [{ text: "$\\beta$", correct: false }, { text: "$\\beta i$", correct: true }, { text: "$\\beta s i$", correct: false }, { text: "$\\beta s$", correct: false }],
+              hint: "$\\beta s i$ is the total infection rate (per unit population); dividing by $s$ gives the per-susceptible rate $\\lambda = \\beta i$." },
+            { id: 3, q: "With $R_0 = 2.5$, at what susceptible fraction does prevalence peak?",
+              options: [{ text: "0.6", correct: false }, { text: "0.4", correct: true }, { text: "0.5", correct: false }, { text: "0.11", correct: false }],
+              hint: "The peak is where $R_e = R_0 s = 1$, i.e. $s = 1/2.5 = 0.4$." },
+            { id: 4, q: "For $R_0 = 2$, the final size and the herd immunity threshold are approximately:",
+              options: [{ text: "50% and 50%", correct: false }, { text: "80% and 50%", correct: true }, { text: "100% and 50%", correct: false }, { text: "50% and 80%", correct: false }],
+              hint: "Solve $1 - z = e^{-2z}$: $z \\approx 0.797$. HIT $= 1 - 1/2 = 0.5$. The difference is the overshoot." },
+            { id: 5, q: "Two diseases have the same $R_0$, but infectious periods of 4 and 12 days. Which statement is true?",
+              options: [{ text: "The 12-day disease has a higher peak", correct: false }, { text: "Same peak and final size; the 12-day disease is 3× slower", correct: true }, { text: "The 4-day disease infects more people", correct: false }, { text: "They are identical in every respect", correct: false }],
+              hint: "With $\\tau = \\gamma t$ the model depends only on $R_0$; $\\gamma$ only sets the time scale." },
+            { id: 6, q: "With $R_0 = 2.5$, 70% of the population is immune before an introduction. What happens?",
+              options: [{ text: "A smaller epidemic", correct: false }, { text: "No epidemic: $R_e = 0.75 < 1$", correct: true }, { text: "The same epidemic, delayed", correct: false }, { text: "A larger peak", correct: false }],
+              hint: "$R_e = R_0 s_0 = 2.5 \\times 0.3 = 0.75$. Above the HIT of 60%, no epidemic can start." },
+            { id: 7, q: "A 30-day, 30% cut in $\\beta$ is introduced early in an $R_0 = 2.5$ epidemic. Its main effect is to:",
+              options: [{ text: "Greatly reduce the final size", correct: false }, { text: "Lower and delay the peak, with little change in final size", correct: true }, { text: "End the epidemic", correct: false }, { text: "Have no effect", correct: false }],
+              hint: "When the measure is lifted most people are still susceptible, so $R_e$ jumps back above 1 and the epidemic resumes (try it in the simulator)." },
+            { id: 8, q: "Why does the basic SIR model have no endemic equilibrium?",
+              options: [{ text: "Because immunity is permanent and the population is closed: no new susceptibles", correct: true }, { text: "Because $R_0$ is always less than 1", correct: false }, { text: "Because it is deterministic", correct: false }, { text: "Because mixing is homogeneous", correct: false }],
+              hint: "Without births (or waning immunity) the susceptible pool only shrinks, so infection must eventually die out. Adding births gives an endemic equilibrium." }
+        ];
+
+        // --- MODEL ---
+        function params() {
+            const c = +document.getElementById('input-c').value, p = +document.getElementById('input-p').value;
+            const D = +document.getElementById('input-D').value, v = +document.getElementById('input-v').value;
+            const on = document.getElementById('input-int').checked;
+            const red = +document.getElementById('input-red').value, start = +document.getElementById('input-start').value;
+            const dur = +document.getElementById('input-dur').value;
+            return { c, p, D, v, beta: c * p, gamma: 1 / D, R0: c * p * D, int: on ? { red, start, end: start + dur } : null };
+        }
+        const betaAt = (P, t) => P.int && t >= P.int.start && t < P.int.end ? P.beta * (1 - P.int.red) : P.beta;
+
+        // RK4 on (s, i); r = 1 - s - i
+        function solve(P) {
+            let s = 1 - P.v - I0, i = I0, t = 0;
+            const out = [{ t, s, i }];
+            const f = (t, s, i) => { const b = betaAt(P, t); return [-b * s * i, b * s * i - P.gamma * i]; };
+            for (let n = 1; n * DT <= TMAX; n++) {
+                const k1 = f(t, s, i), k2 = f(t + DT / 2, s + DT / 2 * k1[0], i + DT / 2 * k1[1]);
+                const k3 = f(t + DT / 2, s + DT / 2 * k2[0], i + DT / 2 * k2[1]), k4 = f(t + DT, s + DT * k3[0], i + DT * k3[1]);
+                s += DT / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); i += DT / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); t = n * DT;
+                if (n % 5 === 0) out.push({ t, s, i });
+            }
+            return out;
+        }
+        // Exact final size from ln(s0/s_inf) = R0 (s0 + i0 - s_inf) with r0 = 1 - s0 - i0 immune at start; bisection
+        function finalSusceptible(R0, s0, i0) {
+            let lo = 1e-12, hi = s0;
+            const g = x => Math.log(s0 / x) - R0 * (s0 + i0 - x);
+            for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; (g(m) > 0) ? lo = m : hi = m; }
+            return (lo + hi) / 2;
+        }
+
+        // --- UI UPDATE ---
+        const pct = x => (100 * x).toFixed(1) + '%';
+        function update() {
+            const P = params();
+            document.getElementById('val-c').textContent = P.c;
+            document.getElementById('val-p').textContent = P.p.toFixed(3);
+            document.getElementById('val-D').textContent = `${P.D} days`;
+            document.getElementById('val-v').textContent = pct(P.v);
+            document.getElementById('val-red').textContent = pct(+document.getElementById('input-red').value);
+            document.getElementById('val-start').textContent = `day ${document.getElementById('input-start').value}`;
+            const dur = +document.getElementById('input-dur').value;
+            document.getElementById('val-dur').textContent = dur >= 365 ? 'permanent' : `${dur} days`;
+            document.getElementById('int-controls').classList.toggle('opacity-50', !P.int);
+
+            const r = P.beta - P.gamma;
+            document.getElementById('out-beta').textContent = P.beta.toFixed(3);
+            document.getElementById('out-r0').textContent = P.R0.toFixed(2);
+            document.getElementById('out-r').textContent = r.toFixed(3);
+            document.getElementById('out-td').textContent = r > 0 ? `${(Math.log(2) / r).toFixed(1)} d` : '—';
+
+            const run = solve(P);
+            const base = P.int ? solve({ ...P, int: null }) : null;
+            state.run = { P, run, base };
+
+            const pk = run.reduce((a, b) => b.i > a.i ? b : a);
+            const last = run[run.length - 1];
+            const s0 = 1 - P.v - I0;
+            const zSim = s0 + I0 - last.s;                               // infected during this epidemic
+            const zTheory = s0 + I0 - finalSusceptible(P.R0, s0, I0);   // no intervention
+            const hit = Math.max(0, 1 - 1 / P.R0);
+            document.getElementById('out-peak').textContent = pct(pk.i);
+            document.getElementById('out-peakday').textContent = pk.t > 0 ? `on day ${Math.round(pk.t)}` + (base ? ` (no intervention: ${pct(base.reduce((a, b) => b.i > a.i ? b : a).i)})` : '') : 'declines from the start';
+            document.getElementById('out-z').textContent = pct(zSim);
+            document.getElementById('out-zformula').textContent = P.int ? `no intervention: ${pct(zTheory)}` : `final-size formula: ${pct(zTheory)}`;
+            document.getElementById('out-hit').textContent = P.R0 > 1 ? pct(hit) : 'none needed';
+            const immuneEnd = 1 - last.s - last.i;
+            document.getElementById('out-over').textContent = P.R0 > 1 ? `immune at end: ${pct(immuneEnd)}; overshoot ${pct(Math.max(0, immuneEnd - hit))}` : '';
+
+            let note;
+            if (P.R0 * s0 <= 1) note = `R_e(0) = R0 × s0 = ${(P.R0 * s0).toFixed(2)} ≤ 1: no epidemic. ${P.v > 0 && P.R0 > 1 ? 'Prior immunity exceeds the herd immunity threshold.' : ''}`;
+            else if (last.i > 1e-4) note = 'The epidemic is still running at day 365: try a larger R0 or look at the R_e(t) view.';
+            else if (P.int && P.int.end < TMAX && zTheory - zSim < 0.05) note = 'The temporary measure lowered or delayed the peak, but the final size is almost unchanged: the epidemic resumed after it ended. Try starting it near the peak, or making it permanent.';
+            else note = 'Peak occurs when R_e(t) = R0 s(t) crosses 1. Switch views to see R_e(t) and the phase plane.';
+            document.getElementById('sim-note').textContent = note;
+            draw();
+        }
+
+        // --- DRAWING ---
+        function axes(ctx, w, h, m, x0, x1, yMax, xLabel, yLabel) {
+            ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
+            for (let k = 0; k <= 4; k++) {
+                const y = h - m.b - k * (h - m.t - m.b) / 4;
+                ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke();
+                ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.fillText(+(yMax * k / 4).toFixed(2), m.l - 6, y + 4);
+                const x = m.l + k * (w - m.l - m.r) / 4;
+                ctx.textAlign = 'center'; ctx.fillText(+(x0 + (x1 - x0) * k / 4).toFixed(2), x, h - m.b + 16);
+            }
+            ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, h - m.b); ctx.lineTo(w - m.r, h - m.b); ctx.stroke();
+            ctx.fillStyle = C.text; ctx.textAlign = 'center'; ctx.fillText(xLabel, (m.l + w - m.r) / 2, h - 6);
+            ctx.save(); ctx.translate(14, (m.t + h - m.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
+        }
+        function line(ctx, pts, X, Y, color, width = 2, dash = []) {
+            ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); ctx.setLineDash([]);
+        }
+        function legend(ctx, x, y, items) {
+            ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+            items.forEach(([col, label, dash], k) => {
+                ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x, y + k * 16); ctx.lineTo(x + 22, y + k * 16); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = C.text; ctx.fillText(label, x + 28, y + k * 16 + 4);
+            });
+        }
+        function endDay(run) {
+            // show until the epidemic is essentially over (or 365 days)
+            const pk = run.reduce((a, b) => b.i > a.i ? b : a);
+            const done = run.find(p => p.t > pk.t && p.i < Math.max(1e-4, pk.i * 0.01));
+            return Math.min(TMAX, Math.max(60, Math.ceil(((done ? done.t : TMAX) * 1.15) / 10) * 10));
+        }
+
+        function draw() {
+            if (!state.run) return;
+            const { P, run, base } = state.run;
+            const canvas = document.getElementById('sir-canvas'), ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const m = { l: 50, r: 20, t: 18, b: 40 };
+            const tEnd = Math.max(endDay(run), base ? endDay(base) : 0, ...state.pins.map(p => p.tEnd));
+            const X = t => m.l + t / tEnd * (w - m.l - m.r);
+            const shadeInt = () => {
+                if (!P.int) return;
+                ctx.fillStyle = 'rgba(217,119,6,0.10)';
+                const a = X(Math.min(P.int.start, tEnd)), b = X(Math.min(P.int.end, tEnd));
+                ctx.fillRect(a, m.t, b - a, h - m.t - m.b);
+            };
+            const within = run.filter(p => p.t <= tEnd);
+
+            if (state.view === 'time') {
+                const Y = v => h - m.b - v * (h - m.t - m.b);
+                axes(ctx, w, h, m, 0, tEnd, 1, 'Time (days)', 'Proportion of population'); shadeInt();
+                state.pins.forEach((p, k) => line(ctx, p.pts.filter(q => q[0] <= tEnd), X, Y, C.pins[k], 2, [5, 4]));
+                if (base) line(ctx, base.filter(p => p.t <= tEnd).map(p => [p.t, p.i]), X, Y, C.i, 1.5, [2, 3]);
+                line(ctx, within.map(p => [p.t, p.s]), X, Y, C.s);
+                line(ctx, within.map(p => [p.t, p.i]), X, Y, C.i, 3);
+                line(ctx, within.map(p => [p.t, 1 - p.s - p.i]), X, Y, C.r);
+                const items = [[C.s, 's(t)'], [C.i, 'i(t)'], [C.r, 'r(t)']];
+                if (base) items.push([C.i, 'i(t), no intervention', [2, 3]]);
+                state.pins.forEach((p, k) => items.push([C.pins[k], p.label, [5, 4]]));
+                legend(ctx, w - m.r - 190, m.t + 10, items);
+            } else if (state.view === 're') {
+                const yMax = Math.max(1.5, P.R0 * (1 - P.v) * 1.1);
+                const Y = v => h - m.b - Math.min(v, yMax) / yMax * (h - m.t - m.b);
+                axes(ctx, w, h, m, 0, tEnd, yMax, 'Time (days)', 'R_e(t) = beta(t) s(t) / gamma'); shadeInt();
+                line(ctx, [[0, 1], [tEnd, 1]], X, Y, C.axis, 1.5, [6, 4]);
+                line(ctx, within.map(p => [p.t, betaAt(P, p.t) * p.s / P.gamma]), X, Y, C.re, 3);
+                const iMax = Math.max(...within.map(p => p.i)) || 1;
+                line(ctx, within.map(p => [p.t, p.i / iMax * yMax * 0.95]), X, Y, C.i, 1.5);
+                const pk = run.reduce((a, b) => b.i > a.i ? b : a);
+                if (pk.t > 0) line(ctx, [[pk.t, 0], [pk.t, yMax]], X, Y, C.navy, 1, [2, 3]);
+                legend(ctx, w - m.r - 210, m.t + 10, [[C.re, 'R_e(t)'], [C.i, 'i(t) (rescaled)'], [C.navy, 'peak of i(t)', [2, 3]]]);
+            } else {
+                const iMax = Math.max(0.05, ...run.map(p => p.i), ...(base || []).map(p => p.i)) * 1.1;
+                const Xs = s => m.l + s * (w - m.l - m.r), Y = v => h - m.b - v / iMax * (h - m.t - m.b);
+                axes(ctx, w, h, m, 0, 1, iMax, 'Susceptible proportion s', 'Infectious proportion i');
+                if (P.R0 > 1) { line(ctx, [[1 / P.R0, 0], [1 / P.R0, iMax]], Xs, Y, C.re, 1.5, [6, 4]); ctx.fillStyle = C.re; ctx.textAlign = 'left'; ctx.fillText('s = 1/R0', Xs(1 / P.R0) + 4, m.t + 12); }
+                if (base) line(ctx, base.map(p => [p.s, p.i]), Xs, Y, C.i, 1.5, [2, 3]);
+                line(ctx, run.map(p => [p.s, p.i]), Xs, Y, C.i, 3);
+                // direction arrow at the peak
+                const k = run.findIndex(p => p.i === Math.max(...run.map(q => q.i)));
+                if (k > 0 && k < run.length - 1) { ctx.fillStyle = C.i; ctx.beginPath(); const x = Xs(run[k].s), y = Y(run[k].i); ctx.moveTo(x - 8, y - 5); ctx.lineTo(x - 8, y + 5); ctx.lineTo(x - 16, y); ctx.fill(); }
+                legend(ctx, w - m.r - 210, m.t + 10, [[C.i, 'trajectory (moves right to left)'], ...(base ? [[C.i, 'no intervention', [2, 3]]] : [])]);
+            }
+        }
+
+        // --- PINS ---
+        function pinCurve(label) {
+            const { P, run } = state.run;
+            if (state.pins.length >= 3) state.pins.shift();
+            state.pins.push({ label: label || `R0 = ${P.R0.toFixed(2)}${P.int ? ' + control' : ''}`, pts: run.map(p => [p.t, p.i]), tEnd: endDay(run) });
+            document.getElementById('pin-note').textContent = `${state.pins.length} pinned (max 3)`;
+            setView('time');
+        }
+        function clearPins() { state.pins = []; document.getElementById('pin-note').textContent = ''; draw(); }
+        function loadPreset() {
+            // Lecture slide 11: D = 5 days, R0 = 1.2, 2.5, 5 (c = 10, vary p)
+            state.pins = [];
+            const set = (id, v) => document.getElementById(id).value = v;
+            set('input-c', 10); set('input-D', 5); set('input-v', 0); document.getElementById('input-int').checked = false;
+            for (const p of [0.024, 0.05, 0.1]) { set('input-p', p); update(); pinCurve(`R0 = ${(10 * p * 5).toFixed(1)}`); }
+            set('input-p', 0.05); update();
+        }
+
+        // --- VIEW / TAB SWITCHING ---
+        function setView(v) {
+            state.view = v;
+            document.querySelectorAll('.view-btn').forEach(b => {
+                const on = b.id === `btn-view-${v}`;
+                b.classList.toggle('bg-white', on); b.classList.toggle('shadow', on); b.classList.toggle('text-blue-600', on); b.classList.toggle('font-medium', on);
+                b.classList.toggle('text-slate-500', !on);
+            });
+            draw();
+        }
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-slate-800', 'text-white'); btn.classList.add('text-slate-400'); });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-400'); activeBtn.classList.add('bg-slate-800', 'text-white');
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+            if (tabId === 'simulator') update();
+        }
+
+        // --- QUIZ LOGIC ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            quizQuestions.forEach((q, idx) => {
+                const answered = state.quiz.answered[q.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden";
+                card.innerHTML = `<div class="p-6 border-b border-slate-100 bg-slate-50"><h3 class="text-lg font-semibold text-slate-800"><span class="text-slate-400 mr-2">Q${idx + 1}.</span> ${q.q}</h3></div>`;
+                const opts = document.createElement('div');
+                opts.className = "p-6 space-y-3";
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    let cls = "w-full text-left p-4 rounded-lg border-2 transition-all duration-200 flex justify-between items-center ";
+                    if (answered) {
+                        const selected = answered.text === opt.text;
+                        if (opt.correct) { cls += "border-green-500 bg-green-50 text-green-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="check-circle" class="text-green-600 w-5 h-5"></i>`; }
+                        else if (selected) { cls += "border-red-300 bg-red-50 text-red-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="x-circle" class="text-red-500 w-5 h-5"></i>`; }
+                        else { cls += "border-slate-100 text-slate-400 opacity-50"; btn.innerHTML = `<span class="font-medium">${opt.text}</span>`; }
+                        btn.disabled = true;
+                    } else {
+                        cls += "border-slate-100 hover:border-blue-200 hover:bg-blue-50 text-slate-600";
+                        btn.innerHTML = `<span class="font-medium">${opt.text}</span>`;
+                        btn.onclick = () => { state.quiz.answered[q.id] = { correct: opt.correct, text: opt.text }; renderQuiz(); };
+                    }
+                    btn.className = cls;
+                    opts.appendChild(btn);
+                });
+                card.appendChild(opts);
+                if (answered) {
+                    const fb = document.createElement('div');
+                    fb.className = `px-6 py-4 ${answered.correct ? 'bg-green-100 text-green-800' : 'bg-blue-50 text-blue-800'}`;
+                    fb.innerHTML = `<p class="text-sm font-medium">${answered.correct ? 'Correct!' : 'Not quite.'} <span class="font-normal opacity-90">${q.hint}</span></p>`;
+                    card.appendChild(fb);
+                }
+                container.appendChild(card);
+            });
+            const done = Object.values(state.quiz.answered);
+            document.getElementById('quiz-score').textContent = done.length ? `Score: ${done.filter(a => a.correct).length} / ${done.length} answered (of ${quizQuestions.length})` : '';
+            lucide.createIcons();
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([container]);
+        }
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            ['input-c', 'input-p', 'input-D', 'input-v', 'input-red', 'input-start', 'input-dur', 'input-int']
+                .forEach(id => document.getElementById(id).addEventListener('input', update));
+            setView('time');
+            update();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
