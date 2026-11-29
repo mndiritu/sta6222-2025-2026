@@ -17,10 +17,10 @@ By the end of Week 3, you should be able to:
 
 ## 2. Lecture materials
 
-- Slides: _Week 3 – SEIR Models_  
-  - (Add link or filename, e.g. `slides/week03/Week3_SEIR_lecture.pdf`)
-- Handout: _Week 3 SEIR Handout_  
-  - (Add link or filename, e.g. `notes/week03/Week3_SEIR_handout.pdf`)
+- Slides: _Week 3 – SEIR Models_ – `docs/Lecture_03_SEIR_Models.pptx`
+- Handout: _Week 3 SEIR Handout_ – `handouts/week03/week03_handout.pdf`
+  (figures and numbers: `R/week03_seir/week03_seir_figures.R`)
+- Interactive module: `docs/week03_seir_module.html` (study guide, SEIR explorer, quiz)
 
 ## 3. Code examples
 

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STA 6222: SEIR Models</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- MathJax for Formula Rendering -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            startup: { typeset: true } // typeset on load; tab switches re-typeset
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: white; border: 2px solid currentColor; cursor: pointer; margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #cbd5e1; border-radius: 2px; }
+        input[type=range]:focus { outline: none; }
+
+        .prose h1 { font-size: 1.875rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .prose h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 2rem; margin-bottom: 1rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: 700; color: #334155; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .prose p { margin-bottom: 1rem; color: #475569; line-height: 1.6; }
+        .prose ul { list-style-type: none; padding-left: 0; margin-bottom: 1rem; }
+        .prose li { margin-bottom: 0.5rem; }
+        .prose strong { color: #0f172a; font-weight: 600; }
+        .prose table { width: 100%; font-size: 0.875rem; margin-bottom: 1.5rem; border-collapse: collapse; }
+        .prose th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
+        .prose td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: top; }
+        .callout { background-color: #f1f5f9; border-left: 4px solid #3b82f6; padding: 1rem; margin: 1.5rem 0; border-radius: 0 0.5rem 0.5rem 0; }
+        .checklist-item { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .checklist-item i { color: #16a34a; margin-top: 0.25rem; flex-shrink: 0; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium pr-4 border-r border-slate-700">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Portal
+                    </a>
+                    <div class="font-bold text-xl tracking-tight text-blue-400">STA 6222</div>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="switchTab('guide')" id="btn-guide" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 bg-slate-800 text-white">
+                        <i data-lucide="book" class="w-4 h-4"></i> <span class="hidden sm:inline">Study Guide</span>
+                    </button>
+                    <button onclick="switchTab('simulator')" id="btn-simulator" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="activity" class="w-4 h-4"></i> <span class="hidden sm:inline">Lab Simulator</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="btn-quiz" class="nav-btn px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> <span class="hidden sm:inline">Quiz</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- TAB 1: STUDY GUIDE -->
+            <div id="tab-guide" class="tab-content active">
+                <div class="max-w-4xl mx-auto bg-white p-6 md:p-12 rounded-xl shadow-sm border border-slate-200 prose">
+                    <h1>SEIR Models: Incorporating the Latent Period</h1>
+                    <div class="text-slate-500 mb-8 pb-8 border-b border-slate-100">
+                        Week 3 Study Guide | STA 6222 | Dr. Moses Ndiritu
+                        <a href="Lecture_03_SEIR_Models.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
+                    </div>
+
+                    <h2>1. Why an Exposed Compartment?</h2>
+                    <p>Most pathogens need time to replicate before a person can transmit. The SIR model ignores this; the SEIR model adds a class $E$ of people who are <strong>infected but not yet infectious</strong>.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Latent period</strong><p class="text-sm text-slate-600 mt-1 mb-0">Infection → becoming infectious. Drives <em>transmission</em>. Modelled by $E$.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg"><strong>Incubation period</strong><p class="text-sm text-slate-600 mt-1 mb-0">Infection → symptoms. Drives what is <em>observed</em>. Not a model compartment.</p></div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-blue-800 mb-1">Latent &lt; incubation ⇒ pre-symptomatic transmission</h4>
+                        <p class="text-blue-700 text-sm m-0">For influenza and SARS-CoV-2, people become infectious before symptoms appear, so isolating symptomatic cases misses part of the transmission. "Exposed" does <strong>not</strong> mean "infected without symptoms": pre-symptomatic people can already be in $I$.</p>
+                    </div>
+
+                    <h2>2. The SEIR Equations</h2>
+                    <div class="text-center mb-4">$$\frac{dS}{dt} = -\beta\frac{SI}{N},\quad \frac{dE}{dt} = \beta\frac{SI}{N} - \sigma E,\quad \frac{dI}{dt} = \sigma E - \gamma I,\quad \frac{dR}{dt} = \gamma I$$</div>
+                    <ul class="space-y-4">
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$\beta$ (per day):</strong> effective contacts per <em>infectious</em> person per day. People in $E$ do not transmit.</li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$\sigma = 1/\text{latent period}$:</strong> rate of leaving $E$. <span class="text-sm text-slate-500">The basic model assumes an <em>exponential</em> latent period (mean $1/\sigma$), not a fixed one.</span></li>
+                        <li class="bg-white border border-slate-200 p-4 rounded-lg"><strong>$\gamma = 1/\text{infectious period}$:</strong> rate of leaving $I$.</li>
+                    </ul>
+
+                    <h2>3. $R_0$: Unchanged by Latency (with Caveats)</h2>
+                    <p>Each infected person reaches $I$ and transmits at rate $\beta$ for mean time $1/\gamma$, so $R_0 = \beta/\gamma$, with no $\sigma$. With deaths at rate $\mu$:</p>
+                    <div class="text-center text-lg font-bold mb-4">$$R_0 = \frac{\sigma}{\sigma + \mu}\cdot\frac{\beta}{\gamma + \mu}$$</div>
+                    <p class="text-sm text-slate-600">The survival factor is negligible for acute infections but matters when latency is long relative to lifespan (TB).</p>
+
+                    <h2>4. Early Growth: What Latency Changes</h2>
+                    <p>Linearising the $(E, I)$ system near the disease-free state gives growth $e^{rt}$, where</p>
+                    <div class="text-center text-lg font-bold mb-4">$$(r + \sigma)(r + \gamma) = \sigma\beta \iff R_0 = \Big(1 + \frac{r}{\sigma}\Big)\Big(1 + \frac{r}{\gamma}\Big)$$</div>
+                    <table>
+                        <tr><th>Baseline ($\beta = 0.5$, $\gamma = 0.1$, $R_0 = 5$)</th><th>Growth $r$</th><th>Peak $I$</th><th>Day of peak</th><th>Final size</th></tr>
+                        <tr><td>SIR (no latency)</td><td>0.400</td><td>48.0%</td><td>15</td><td>99.3%</td></tr>
+                        <tr><td>SEIR, latent 2 days</td><td>0.239</td><td>39.2%</td><td>26</td><td>99.3%</td></tr>
+                        <tr><td>SEIR, latent 5 days</td><td>0.170</td><td>30.6%</td><td>38</td><td>99.3%</td></tr>
+                        <tr><td>SEIR, latent 10 days</td><td>0.124</td><td>22.8%</td><td>52</td><td>99.3%</td></tr>
+                    </table>
+                    <div class="callout"><strong>What is held fixed matters.</strong> At the same $R_0$, latency slows growth and delays and lowers the peak. But if you fit to the same <em>observed</em> growth rate, ignoring latency <strong>underestimates</strong> $R_0$: with $r = 0.17$ and a 10-day infectious period, SIR gives $R_0 = 2.7$ but SEIR (5-day latency) gives $5$.</div>
+
+                    <h2>5. Final Size and What Peaks When</h2>
+                    <p>Since $ds/dr = -R_0 s$ exactly as in SIR, the final size still solves $1 - z = e^{-R_0 z}$: latency changes <em>when</em> people are infected, not <em>how many</em>. Also, $\frac{d}{dt}(e + i) = \gamma i(R_0 s - 1)$, so the <strong>total infected</strong> $e + i$ peaks at $s = 1/R_0$, while the infectious class $I$ peaks later, when $\sigma E = \gamma I$.</p>
+
+                    <h2>6. Beyond Exponential Latency</h2>
+                    <p>Split $E$ into $k$ stages, each left at rate $k\sigma$ (the <strong>linear chain trick</strong>): the latent period becomes Erlang with mean $1/\sigma$ and CV $1/\sqrt{k}$. Growth then solves $(1 + r/(k\sigma))^k(1 + r/\gamma) = R_0$. A <strong>less variable</strong> latent period means <strong>slower</strong> growth at fixed $R_0$ (Jensen's inequality), with the same final size.</p>
+
+                    <h2>7. Interventions: Pick the Right Lever</h2>
+                    <ul class="space-y-3 mt-4">
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Lockdown, distancing, masks</strong> reduce $\beta$. They do not change $\sigma$, which is pathogen biology.</span></li>
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Isolation</strong> shortens effective infectiousness (raises $\gamma$).</span></li>
+                        <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Contact quarantine</strong> removes people from $E$ before they transmit; it works best when latency is long.</span></li>
+                    </ul>
+                    <div class="callout">With $R_0 = 5$, cutting $\beta$ by 40% from day 30 barely helps (final size 99.3% → 96.3%): by then most people are already infected, and many are hidden in $E$. <strong>Latency hides the scale of an epidemic.</strong></div>
+
+                    <h2 class="border-t border-slate-200 pt-8 mt-8">Exam Checklist</h2>
+                    <div class="bg-green-50 border border-green-100 p-6 rounded-xl">
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you distinguish the latent and incubation periods, and explain pre-symptomatic transmission?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you write the SEIR equations and derive $R_0$, with and without demography?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you derive $(r + \sigma)(r + \gamma) = \sigma\beta$ and use it to convert $r$ into $R_0$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you prove the final size does not depend on $\sigma$?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you explain the effect of an Erlang latent period on growth?</span></div>
+                        <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you choose the correct parameter to represent a given intervention?</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LAB SIMULATOR -->
+            <div id="tab-simulator" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-1 space-y-5">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="p-1 bg-blue-100 rounded text-blue-600"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></span>
+                            SEIR Parameters
+                        </h3>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-r0" class="text-sm font-medium text-slate-700">$R_0$</label><span id="val-r0" class="text-sm font-bold text-blue-600 bg-blue-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-r0" min="0.5" max="8" step="0.1" value="5" class="w-full text-blue-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-L" class="text-sm font-medium text-slate-700">Latent period ($1/\sigma$)</label><span id="val-L" class="text-sm font-bold text-orange-600 bg-orange-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-L" min="0" max="14" step="0.5" value="5" class="w-full text-orange-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-D" class="text-sm font-medium text-slate-700">Infectious period ($1/\gamma$)</label><span id="val-D" class="text-sm font-bold text-green-600 bg-green-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-D" min="2" max="14" step="0.5" value="10" class="w-full text-green-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2"><label for="input-k" class="text-sm font-medium text-slate-700">Latent stages $k$ (Erlang)</label><span id="val-k" class="text-sm font-bold text-purple-600 bg-purple-50 px-2 rounded"></span></div>
+                            <input type="range" id="input-k" min="0" max="4" step="1" value="0" class="w-full text-purple-600">
+                            <p class="text-xs text-slate-500 mt-1">$k = 1$: exponential latency (basic SEIR); larger $k$: less variable latency.</p>
+                        </div>
+
+                        <div class="pt-5 border-t border-slate-100">
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 mb-3">
+                                <input type="checkbox" id="input-int" class="w-4 h-4 accent-amber-600"> Intervention: reduce $\beta$
+                            </label>
+                            <div id="int-controls" class="space-y-4 opacity-50">
+                                <div>
+                                    <div class="flex justify-between mb-2"><label for="input-red" class="text-sm text-slate-700">Reduction</label><span id="val-red" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded"></span></div>
+                                    <input type="range" id="input-red" min="0.05" max="0.9" step="0.05" value="0.4" class="w-full text-amber-600">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-2"><label for="input-start" class="text-sm text-slate-700">Start day (permanent)</label><span id="val-start" class="text-sm font-bold text-amber-600 bg-amber-50 px-2 rounded"></span></div>
+                                    <input type="range" id="input-start" min="0" max="120" step="1" value="30" class="w-full text-amber-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-slate-100">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wide mb-3">Early growth</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">$\beta = R_0\gamma$ (per day)</div><div id="out-beta" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Mean generation interval</div><div id="out-gi" class="text-xl font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Growth $r$: SEIR / SIR</div><div id="out-r" class="text-lg font-mono font-bold text-slate-800">--</div></div>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-100"><div class="text-xs text-slate-500">Doubling: SEIR / SIR</div><div id="out-td" class="text-lg font-mono font-bold text-slate-800">--</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
+                        <div class="flex flex-wrap gap-3 justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-800">SEIR Explorer</h3>
+                            <div class="flex bg-slate-100 p-1 rounded-lg">
+                                <button onclick="setView('time')" id="btn-view-time" class="view-btn px-3 py-1 text-sm rounded-md transition-all">S, E, I, R</button>
+                                <button onclick="setView('compare')" id="btn-view-compare" class="view-btn px-3 py-1 text-sm rounded-md transition-all">SEIR vs SIR</button>
+                                <button onclick="setView('log')" id="btn-view-log" class="view-btn px-3 py-1 text-sm rounded-md transition-all">Early growth (log)</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg border border-slate-200 mb-4">
+                            <canvas id="seir-canvas" width="720" height="340" class="w-full" role="img" aria-label="SEIR model chart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-red-50 border border-red-100 p-4 rounded-lg">
+                                <div class="text-red-800 font-bold mb-1">Peak infectious $I$</div>
+                                <div id="out-peak" class="text-2xl font-bold text-red-600">--</div>
+                                <div id="out-peakday" class="text-xs text-red-600 mt-1"></div>
+                            </div>
+                            <div class="bg-orange-50 border border-orange-100 p-4 rounded-lg">
+                                <div class="text-orange-800 font-bold mb-1">Peak total infected $E + I$</div>
+                                <div id="out-peakEI" class="text-2xl font-bold text-orange-600">--</div>
+                                <div id="out-peakEIday" class="text-xs text-orange-600 mt-1"></div>
+                            </div>
+                            <div class="bg-purple-50 border border-purple-100 p-4 rounded-lg">
+                                <div class="text-purple-800 font-bold mb-1">Final size</div>
+                                <div id="out-z" class="text-2xl font-bold text-purple-600">--</div>
+                                <div id="out-zformula" class="text-xs text-purple-600 mt-1"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 bg-amber-50 border border-amber-100 p-3 rounded-lg text-sm text-amber-900">
+                            <strong>If you ignored latency:</strong> fitting an SIR model to this growth rate would give $R_0 = 1 + r/\gamma =$ <span id="out-r0wrong" class="font-mono font-bold">--</span> instead of <span id="out-r0true" class="font-mono font-bold">--</span>.
+                        </div>
+                        <p id="sim-note" class="mt-4 text-sm text-slate-500 italic"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUIZ -->
+            <div id="tab-quiz" class="tab-content">
+                <div class="max-w-2xl mx-auto space-y-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-800">Self-Assessment Quiz</h2>
+                        <p class="text-slate-600">Test your understanding of SEIR models and the latent period.</p>
+                        <p id="quiz-score" class="text-sm font-medium text-blue-600 mt-2"></p>
+                    </div>
+                    <div id="quiz-container" class="space-y-6"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+        <p>MSc Statistics (Medical Statistics Option) | 2025/2026</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- STATE & CONFIG ---
+        const E0 = 0.01, TMAX = 365, DT = 0.05;   // lecture initial conditions: S = 0.99, E = 0.01
+        const KS = [1, 2, 4, 8, 16];   // slider index -> number of latent stages
+        const state = { view: 'time', run: null, quiz: { answered: {} } };
+        const C = { s: '#0f766e', e: '#ea580c', i: '#dc2626', r: '#16a34a', sir: '#64748b', grid: '#e2e8f0', axis: '#94a3b8', text: '#475569', navy: '#0f172a' };
+
+        const quizQuestions = [
+            { id: 1, q: "What distinguishes the latent period from the incubation period?",
+              options: [{ text: "Latent: infection → infectious; incubation: infection → symptoms", correct: true }, { text: "They are the same interval", correct: false }, { text: "Latent: symptoms → recovery", correct: false }, { text: "Incubation: infectious → recovered", correct: false }],
+              hint: "The $E$ compartment represents the latent period. When latent < incubation, people transmit before symptoms appear." },
+            { id: 2, q: "In the closed SEIR model with $\\beta = 0.5$, $\\sigma = 0.2$, $\\gamma = 0.1$ per day, what is $R_0$?",
+              options: [{ text: "2.5", correct: false }, { text: "5", correct: true }, { text: "1.0", correct: false }, { text: "0.4", correct: false }],
+              hint: "$R_0 = \\beta/\\gamma = 0.5/0.1 = 5$; $\\sigma$ does not enter (every infected person reaches $I$)." },
+            { id: 3, q: "Holding $\\beta$ and $\\gamma$ fixed, increasing the latent period:",
+              options: [{ text: "Increases $R_0$", correct: false }, { text: "Slows growth and delays the peak, with the same final size", correct: true }, { text: "Reduces the final size", correct: false }, { text: "Has no effect at all", correct: false }],
+              hint: "The final size solves $1 - z = e^{-R_0 z}$ regardless of $\\sigma$; growth slows because each generation takes longer." },
+            { id: 4, q: "Early cases grow at $r = 0.17$ per day; the infectious period is 10 days and the latent period 5 days (exponential). $R_0$ is about:",
+              options: [{ text: "2.7", correct: false }, { text: "5.0", correct: true }, { text: "1.7", correct: false }, { text: "3.5", correct: false }],
+              hint: "$R_0 = (1 + r/\\sigma)(1 + r/\\gamma) = 1.85 \\times 2.7 = 5.0$. Ignoring latency would give 2.7, an underestimate." },
+            { id: 5, q: "In the SEIR model, which quantity peaks exactly when $s = 1/R_0$?",
+              options: [{ text: "$I(t)$", correct: false }, { text: "$E(t) + I(t)$", correct: true }, { text: "$E(t)$", correct: false }, { text: "$R(t)$", correct: false }],
+              hint: "$\\frac{d}{dt}(e + i) = \\gamma i (R_0 s - 1)$. $I$ peaks later, when $\\sigma E = \\gamma I$." },
+            { id: 6, q: "A lockdown should be represented in the SEIR model by:",
+              options: [{ text: "Reducing $\\sigma$", correct: false }, { text: "Reducing $\\beta$", correct: true }, { text: "Increasing $\\sigma$", correct: false }, { text: "Increasing $N$", correct: false }],
+              hint: "Lockdowns reduce contacts, i.e. $\\beta$. $\\sigma$ is the pathogen's within-host progression rate." },
+            { id: 7, q: "Replacing an exponential latent period by an Erlang one with the same mean (less variable), at fixed $R_0$, makes early growth:",
+              options: [{ text: "Faster", correct: false }, { text: "Slower", correct: true }, { text: "Unchanged", correct: false }, { text: "Impossible to say", correct: false }],
+              hint: "Exponential latency lets some people become infectious very early; by Jensen's inequality, less variable latency needs a smaller $r$ to satisfy Euler–Lotka." },
+            { id: 8, q: "With deaths at rate $\\mu$, the SEIR $R_0$ becomes:",
+              options: [{ text: "$\\beta/\\gamma$", correct: false }, { text: "$\\frac{\\sigma}{\\sigma + \\mu}\\cdot\\frac{\\beta}{\\gamma + \\mu}$", correct: true }, { text: "$\\beta\\sigma/\\gamma$", correct: false }, { text: "$\\beta/(\\gamma + \\sigma)$", correct: false }],
+              hint: "Probability of surviving the latent period × transmission during the (shortened) infectious period. It matters for long latency, e.g. TB." }
+        ];
+
+        // --- MODEL ---
+        function params() {
+            const R0 = +document.getElementById('input-r0').value, L = +document.getElementById('input-L').value;
+            const D = +document.getElementById('input-D').value, k = KS[+document.getElementById('input-k').value];
+            const on = document.getElementById('input-int').checked;
+            return { R0, L, D, k: L > 0 ? k : 0, gamma: 1 / D, beta: R0 / D, sigma: L > 0 ? 1 / L : Infinity,
+                     int: on ? { red: +document.getElementById('input-red').value, start: +document.getElementById('input-start').value } : null };
+        }
+        const betaAt = (P, t) => P.int && t >= P.int.start ? P.beta * (1 - P.int.red) : P.beta;
+
+        // RK4 on y = [S, E_1..E_k, I]; k = 0 is SIR. R = 1 - sum.
+        function solve(P, useInt = true) {
+            const k = P.k, n = k + 2;
+            const y = new Array(n).fill(0); y[0] = 1 - E0; if (k > 0) y[1] = E0; else y[1] = E0;   // k = 0: y[1] is I
+            const f = (t, y) => {
+                const S = y[0], I = y[n - 1], b = useInt ? betaAt(P, t) : P.beta, inf = b * S * I, d = new Array(n);
+                d[0] = -inf;
+                if (k === 0) { d[1] = inf - P.gamma * I; return d; }
+                const ks = k * P.sigma;
+                d[1] = inf - ks * y[1];
+                for (let j = 2; j <= k; j++) d[j] = ks * (y[j - 1] - y[j]);
+                d[n - 1] = ks * y[k] - P.gamma * I;
+                return d;
+            };
+            const add = (a, b, h) => a.map((v, j) => v + h * b[j]);
+            const out = []; let t = 0;
+            const rec = () => { const E = k ? y.slice(1, k + 1).reduce((a, b) => a + b, 0) : 0; out.push({ t, S: y[0], E, I: y[n - 1] }); };
+            rec();
+            for (let step = 1; step * DT <= TMAX; step++) {
+                const k1 = f(t, y), k2 = f(t + DT / 2, add(y, k1, DT / 2)), k3 = f(t + DT / 2, add(y, k2, DT / 2)), k4 = f(t + DT, add(y, k3, DT));
+                for (let j = 0; j < n; j++) y[j] += DT / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]);
+                t = step * DT;
+                if (step % 10 === 0) rec();
+            }
+            return out;
+        }
+        // Growth rate: root of (1 + r/(k sigma))^k (1 + r/gamma) = R0 (k = 0: SIR, r = gamma(R0 - 1))
+        function growthRate(P) {
+            if (P.k === 0) return P.gamma * (P.R0 - 1);
+            const g = r => Math.pow(1 + r / (P.k * P.sigma), P.k) * (1 + r / P.gamma) - P.R0;
+            let lo = -Math.min(P.gamma, P.k * P.sigma) + 1e-9, hi = 5;
+            for (let it = 0; it < 200; it++) { const m = (lo + hi) / 2; (g(m) > 0) ? hi = m : lo = m; }
+            return (lo + hi) / 2;
+        }
+        function finalSize(R0) { if (R0 <= 1) return 0; let z = 0.5; for (let i = 0; i < 300; i++) z = 1 - Math.exp(-R0 * z); return z; }
+
+        // --- UI UPDATE ---
+        const pct = x => (100 * x).toFixed(1) + '%';
+        const peakOf = (run, key) => run.reduce((a, b) => (key(b) > key(a) ? b : a));
+        function update() {
+            const P = params();
+            document.getElementById('val-r0').textContent = P.R0.toFixed(1);
+            document.getElementById('val-L').textContent = P.L > 0 ? `${P.L} days` : '0 (SIR)';
+            document.getElementById('val-D').textContent = `${P.D} days`;
+            document.getElementById('val-k').textContent = P.L > 0 ? KS[+document.getElementById('input-k').value] : '—';
+            document.getElementById('val-red').textContent = pct(+document.getElementById('input-red').value);
+            document.getElementById('val-start').textContent = `day ${document.getElementById('input-start').value}`;
+            document.getElementById('int-controls').classList.toggle('opacity-50', !P.int);
+
+            const sirP = { ...P, k: 0, sigma: Infinity };
+            const r = growthRate(P), rSIR = growthRate(sirP);
+            document.getElementById('out-beta').textContent = P.beta.toFixed(3);
+            document.getElementById('out-gi').textContent = `${(P.L + P.D).toFixed(1)} d`;
+            document.getElementById('out-r').textContent = `${r.toFixed(3)} / ${rSIR.toFixed(3)}`;
+            document.getElementById('out-td').textContent = r > 0 ? `${(Math.log(2) / r).toFixed(1)} / ${(Math.log(2) / rSIR).toFixed(1)} d` : '—';
+            document.getElementById('out-r0wrong').textContent = Math.max(0, 1 + r / P.gamma).toFixed(2);
+            document.getElementById('out-r0true').textContent = P.R0.toFixed(2);
+
+            const run = solve(P), sir = solve(sirP), base = P.int ? solve(P, false) : null;
+            state.run = { P, run, sir, base, r, rSIR };
+            const pI = peakOf(run, p => p.I), pEI = peakOf(run, p => p.E + p.I), last = run[run.length - 1];
+            const z = 1 - last.S, zTh = finalSize(P.R0);
+            document.getElementById('out-peak').textContent = pct(pI.I);
+            document.getElementById('out-peakday').textContent = `on day ${Math.round(pI.t)}` + (P.k ? ` (SIR: ${pct(peakOf(sir, p => p.I).I)}, day ${Math.round(peakOf(sir, p => p.I).t)})` : '');
+            document.getElementById('out-peakEI').textContent = pct(pEI.E + pEI.I);
+            document.getElementById('out-peakEIday').textContent = `on day ${Math.round(pEI.t)}, when s = ${pEI.S.toFixed(3)}` + (P.R0 > 1 && !P.int ? ` (1/R0 = ${(1 / P.R0).toFixed(3)})` : '');
+            document.getElementById('out-z').textContent = pct(z);
+            document.getElementById('out-zformula').textContent = P.int ? `no intervention: ${pct(zTh)}` : `formula 1 − z = e^(−R0 z): ${pct(zTh)}`;
+
+            let note;
+            if (P.R0 <= 1) note = 'R0 ≤ 1: infections decline from the start, with or without latency.';
+            else if (last.E + last.I > 1e-4) note = 'Still running at day 365: try a larger R0.';
+            else if (P.int && P.int.start >= peakOf(base, p => p.I).t - 10) note = 'The intervention starts close to (or after) the peak of I: most people are already infected, many hidden in E. Try an earlier start.';
+            else if (P.k > 1) note = 'Less variable (Erlang) latency: slower growth than exponential latency with the same mean and R0, same final size. Compare k = 1 and k = 16.';
+            else note = 'E + I peaks when s = 1/R0; I peaks later. Lengthen the latent period and watch the peak move right and down while the final size stays fixed.';
+            document.getElementById('sim-note').textContent = note;
+            draw();
+        }
+
+        // --- DRAWING ---
+        function axes(ctx, w, h, m, x0, x1, ticksY, xLabel, yLabel) {
+            ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
+            ticksY.forEach(([v, lab]) => {
+                const y = v;
+                ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke();
+                ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.fillText(lab, m.l - 6, y + 4);
+            });
+            for (let k = 0; k <= 4; k++) { const x = m.l + k * (w - m.l - m.r) / 4; ctx.fillStyle = C.text; ctx.textAlign = 'center'; ctx.fillText(Math.round(x0 + (x1 - x0) * k / 4), x, h - m.b + 16); }
+            ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, h - m.b); ctx.lineTo(w - m.r, h - m.b); ctx.stroke();
+            ctx.fillStyle = C.text; ctx.textAlign = 'center'; ctx.fillText(xLabel, (m.l + w - m.r) / 2, h - 6);
+            ctx.save(); ctx.translate(14, (m.t + h - m.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore();
+        }
+        function line(ctx, pts, X, Y, color, width = 2, dash = []) {
+            ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); ctx.setLineDash([]);
+        }
+        function legend(ctx, x, y, items) {
+            ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+            items.forEach(([col, label, dash], k) => {
+                ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x, y + k * 16); ctx.lineTo(x + 22, y + k * 16); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = C.text; ctx.fillText(label, x + 28, y + k * 16 + 4);
+            });
+        }
+        function endDay(run) {
+            const pk = peakOf(run, p => p.E + p.I);
+            const done = run.find(p => p.t > pk.t && p.E + p.I < Math.max(1e-4, 0.01 * (pk.E + pk.I)));
+            return Math.min(TMAX, Math.max(60, Math.ceil((done ? done.t : TMAX) * 1.1 / 10) * 10));
+        }
+        function draw() {
+            if (!state.run) return;
+            const { P, run, sir, base, r } = state.run;
+            const canvas = document.getElementById('seir-canvas'), ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const m = { l: 55, r: 20, t: 18, b: 40 };
+            const linY = (yMax) => v => h - m.b - v / yMax * (h - m.t - m.b);
+            const linTicks = (yMax) => [0, 1, 2, 3, 4].map(k => [h - m.b - k / 4 * (h - m.t - m.b), (yMax * k / 4).toFixed(2)]);
+            if (state.view === 'time') {
+                const tEnd = endDay(run), X = t => m.l + t / tEnd * (w - m.l - m.r), Y = linY(1);
+                axes(ctx, w, h, m, 0, tEnd, linTicks(1), 'Time (days)', 'Proportion of population');
+                if (P.int) { ctx.fillStyle = 'rgba(217,119,6,0.08)'; const a = X(Math.min(P.int.start, tEnd)); ctx.fillRect(a, m.t, w - m.r - a, h - m.t - m.b); }
+                const pts = run.filter(p => p.t <= tEnd);
+                line(ctx, pts.map(p => [p.t, p.S]), X, Y, C.s);
+                if (P.k) line(ctx, pts.map(p => [p.t, p.E]), X, Y, C.e);
+                line(ctx, pts.map(p => [p.t, p.I]), X, Y, C.i, 3);
+                line(ctx, pts.map(p => [p.t, 1 - p.S - p.E - p.I]), X, Y, C.r);
+                if (base) line(ctx, base.filter(p => p.t <= tEnd).map(p => [p.t, p.I]), X, Y, C.i, 1.5, [2, 3]);
+                legend(ctx, w - m.r - 190, m.t + 10, [[C.s, 'S'], ...(P.k ? [[C.e, 'E']] : []), [C.i, 'I'], [C.r, 'R'], ...(base ? [[C.i, 'I, no intervention', [2, 3]]] : [])]);
+            } else if (state.view === 'compare') {
+                const tEnd = Math.max(endDay(run), endDay(sir)), X = t => m.l + t / tEnd * (w - m.l - m.r);
+                const yMax = Math.max(0.05, ...run.map(p => p.I), ...sir.map(p => p.I)) * 1.1, Y = linY(yMax);
+                axes(ctx, w, h, m, 0, tEnd, linTicks(yMax), 'Time (days)', 'Infectious proportion I(t)');
+                line(ctx, sir.filter(p => p.t <= tEnd).map(p => [p.t, p.I]), X, Y, C.sir, 2, [6, 4]);
+                if (P.k) line(ctx, run.filter(p => p.t <= tEnd).map(p => [p.t, p.E + p.I]), X, Y, C.e, 1.5, [2, 3]);
+                line(ctx, run.filter(p => p.t <= tEnd).map(p => [p.t, p.I]), X, Y, C.i, 3);
+                legend(ctx, w - m.r - 220, m.t + 10, [[C.i, P.k ? 'SEIR: I(t)' : 'SIR: I(t)'], ...(P.k ? [[C.e, 'SEIR: E(t) + I(t)', [2, 3]]] : []), [C.sir, 'SIR, same R0', [6, 4]]]);
+            } else {
+                // log10 of I(t) over the early phase; slope of the straight part = r / ln 10
+                const tEnd = Math.min(TMAX, Math.max(20, Math.ceil(peakOf(run, p => p.I).t / 5) * 5)), X = t => m.l + t / tEnd * (w - m.l - m.r);
+                const lo = -3, hi = 0, Y = v => h - m.b - (Math.log10(Math.max(v, 1e-6)) - lo) / (hi - lo) * (h - m.t - m.b);
+                const ticks = [-3, -2, -1, 0].map(e => [h - m.b - (e - lo) / (hi - lo) * (h - m.t - m.b), `1e${e}`]);
+                axes(ctx, w, h, m, 0, tEnd, ticks, 'Time (days)', 'I(t), log scale');
+                line(ctx, sir.filter(p => p.t <= tEnd).map(p => [p.t, p.I]), X, Y, C.sir, 2, [6, 4]);
+                line(ctx, run.filter(p => p.t <= tEnd).map(p => [p.t, p.I]), X, Y, C.i, 3);
+                legend(ctx, w - m.r - 260, h - m.b - 40, [[C.i, `${P.k ? 'SEIR' : 'SIR'}: slope r = ${r.toFixed(3)}/day`], [C.sir, `SIR, same R0: r = ${state.run.rSIR.toFixed(3)}/day`, [6, 4]]]);
+            }
+        }
+
+        // --- VIEW / TAB SWITCHING ---
+        function setView(v) {
+            state.view = v;
+            document.querySelectorAll('.view-btn').forEach(b => {
+                const on = b.id === `btn-view-${v}`;
+                b.classList.toggle('bg-white', on); b.classList.toggle('shadow', on); b.classList.toggle('text-blue-600', on); b.classList.toggle('font-medium', on);
+                b.classList.toggle('text-slate-500', !on);
+            });
+            draw();
+        }
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-slate-800', 'text-white'); btn.classList.add('text-slate-400'); });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-400'); activeBtn.classList.add('bg-slate-800', 'text-white');
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+            if (tabId === 'simulator') update();
+        }
+
+        // --- QUIZ LOGIC ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            quizQuestions.forEach((q, idx) => {
+                const answered = state.quiz.answered[q.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden";
+                card.innerHTML = `<div class="p-6 border-b border-slate-100 bg-slate-50"><h3 class="text-lg font-semibold text-slate-800"><span class="text-slate-400 mr-2">Q${idx + 1}.</span> ${q.q}</h3></div>`;
+                const opts = document.createElement('div');
+                opts.className = "p-6 space-y-3";
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    let cls = "w-full text-left p-4 rounded-lg border-2 transition-all duration-200 flex justify-between items-center ";
+                    if (answered) {
+                        const selected = answered.text === opt.text;
+                        if (opt.correct) { cls += "border-green-500 bg-green-50 text-green-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="check-circle" class="text-green-600 w-5 h-5"></i>`; }
+                        else if (selected) { cls += "border-red-300 bg-red-50 text-red-800"; btn.innerHTML = `<span class="font-medium">${opt.text}</span><i data-lucide="x-circle" class="text-red-500 w-5 h-5"></i>`; }
+                        else { cls += "border-slate-100 text-slate-400 opacity-50"; btn.innerHTML = `<span class="font-medium">${opt.text}</span>`; }
+                        btn.disabled = true;
+                    } else {
+                        cls += "border-slate-100 hover:border-blue-200 hover:bg-blue-50 text-slate-600";
+                        btn.innerHTML = `<span class="font-medium">${opt.text}</span>`;
+                        btn.onclick = () => { state.quiz.answered[q.id] = { correct: opt.correct, text: opt.text }; renderQuiz(); };
+                    }
+                    btn.className = cls;
+                    opts.appendChild(btn);
+                });
+                card.appendChild(opts);
+                if (answered) {
+                    const fb = document.createElement('div');
+                    fb.className = `px-6 py-4 ${answered.correct ? 'bg-green-100 text-green-800' : 'bg-blue-50 text-blue-800'}`;
+                    fb.innerHTML = `<p class="text-sm font-medium">${answered.correct ? 'Correct!' : 'Not quite.'} <span class="font-normal opacity-90">${q.hint}</span></p>`;
+                    card.appendChild(fb);
+                }
+                container.appendChild(card);
+            });
+            const done = Object.values(state.quiz.answered);
+            document.getElementById('quiz-score').textContent = done.length ? `Score: ${done.filter(a => a.correct).length} / ${done.length} answered (of ${quizQuestions.length})` : '';
+            lucide.createIcons();
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([container]);
+        }
+
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            ['input-r0', 'input-L', 'input-D', 'input-k', 'input-int', 'input-red', 'input-start']
+                .forEach(id => document.getElementById(id).addEventListener('input', update));
+            setView('time');
+            update();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

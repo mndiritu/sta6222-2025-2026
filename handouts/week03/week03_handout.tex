@@ -1,0 +1,417 @@
+% -------------------------------------------------------------
+% STA 6222 – Week 3 student handout: SEIR Models (Latent Period)
+% Build (from this folder):  make            -> student + solutions PDFs
+% Figures/numbers: Rscript R/week03_seir/week03_seir_figures.R  (repo root)
+% -------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\newcommand{\handoutweek}{Week 3}
+\input{../handout-preamble}
+
+\begin{document}
+
+% =============================================================
+\begin{tcolorbox}[colback=uonblue,colframe=uonblue,coltext=white,arc=0pt,boxsep=8pt]
+{\small University of Nairobi \textbullet{} MSc Statistics (Medical Statistics) \textbullet{} 2025--2026}\\[4pt]
+{\LARGE\bfseries Week 3: SEIR Models -- Incorporating the Latent Period}\\[4pt]
+{\large Student handout\ifsolutions{} -- with solutions\fi}
+\end{tcolorbox}
+
+\paragraph{How to use this handout.} It accompanies the Week~3 lecture and the interactive module \texttt{docs/week03\_seir\_module.html}. The lecture adds an
+\emph{Exposed} compartment to the SIR model. This handout derives what the extra compartment does and does not change: the early growth rate, the timing and
+height of the peak, $\Ro$, the final size and the generation interval. It then relaxes the assumption that the latent period is exponentially
+distributed. Boxes marked \emph{Going further} go beyond the lecture. Figures and numbers come from \texttt{R/week03\_seir/week03\_seir\_figures.R}. The lecture's
+baseline parameters are used throughout: $\beta=0.5$, $\sigma=0.2$ and $\gamma=0.1$ per day, so $\Ro=5$, with a 5-day latent period and a 10-day infectious period.
+
+\begin{keybox}[By the end of Week 3 you should be able to]
+\begin{enumerate}[label=\arabic*.]
+  \item Distinguish the latent and incubation periods, and explain why the difference matters for control.
+  \item Write and interpret the SEIR equations, and define $\beta$, $\sigma$ and $\gamma$ with their units.
+  \item Derive $\Ro$ for the SEIR model, with and without births and deaths.
+  \item Derive the early growth rate from the linearised model, and explain why latency slows growth at fixed $\Ro$.
+  \item Show that the final size does not depend on the latent period.
+  \item Explain how the shape of the latent-period distribution affects the dynamics (linear chain trick).
+  \item Simulate the SEIR model in R or Python, and choose the right parameter to represent an intervention.
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+
+% =============================================================
+\section{Why add an exposed compartment?}
+
+The SIR model assumes that an infected person becomes infectious immediately. For most infections there is a delay while the pathogen replicates: the person is
+\emph{infected but not yet infectious}. Two intervals must be kept apart (see also Week~1, Figure~1):
+\begin{itemize}
+  \item the \textbf{latent period}, from infection to becoming infectious, which drives \emph{transmission};
+  \item the \textbf{incubation period}, from infection to symptom onset, which drives what is \emph{observed} clinically.
+\end{itemize}
+When the latent period is shorter than the incubation period, people transmit before they have symptoms (pre-symptomatic transmission). This is the case for
+influenza and SARS-CoV-2. When it is longer, people are symptomatic before they are infectious, which makes isolating symptomatic cases effective; SARS-CoV-1 and
+smallpox are examples. The $E$ compartment represents the latent period, \emph{not} the incubation period. ``Exposed'' does not mean ``infected without symptoms'',
+since pre-symptomatic people can already be in $I$.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lcccX@{}}
+\toprule
+\textbf{Infection} & \textbf{Latent} & \textbf{Incubation} & \textbf{Infectious} & \textbf{Comment} \\
+\midrule
+Influenza & 1--2 d & 1--3 d & 3--5 d & Short generation time; fast epidemics \\
+Measles & 6--9 d & 10--14 d & 6--8 d & Very high $\Ro$ drives fast curves despite latency \\
+SARS-CoV-2 & $\approx$3 d & 5--6 d & 5--7 d & Substantial pre-symptomatic transmission \\
+Ebola & variable & 8--10 d (2--21) & 6--10 d & Long incubation; transmission mainly when symptomatic \\
+Tuberculosis & months--decades & -- & months & ``Latency'' is a separate long-lived state (Weeks 9--10) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\footnotesize Indicative values only; estimates vary by source, setting and variant \citep{vynnycky2010}.}
+
+% =============================================================
+\section{The SEIR model}
+
+\subsection{Flow diagram and equations}
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=1.9cm,
+  box/.style={draw,thick,minimum size=0.95cm,rounded corners=2pt,font=\bfseries}]
+  \node[box,fill=uonblue!20] (S) {S};
+  \node[box,fill=orange!30,right=of S] (E) {E};
+  \node[box,fill=red!25,right=of E] (I) {I};
+  \node[box,fill=okgreen!25,right=of I] (R) {R};
+  \draw[->,thick] (S) -- node[above]{$\beta SI/N$} (E);
+  \draw[->,thick] (E) -- node[above]{$\sigma E$} (I);
+  \draw[->,thick] (I) -- node[above]{$\gamma I$} (R);
+\end{tikzpicture}
+\end{center}
+\[
+\frac{dS}{dt}=-\beta\frac{SI}{N},\qquad
+\frac{dE}{dt}=\beta\frac{SI}{N}-\sigma E,\qquad
+\frac{dI}{dt}=\sigma E-\gamma I,\qquad
+\frac{dR}{dt}=\gamma I .
+\]
+In proportions ($s=S/N$ and so on) the incidence term is $\beta s i$; the lecture slides write $\beta SI$ with $S,I$ understood as proportions (Week~2, Section~3).
+\begin{itemize}
+  \item $\beta$ (day$^{-1}$): effective contacts per infectious person per day. Only people in $I$ transmit; people in $E$ do not.
+  \item $\sigma$ (day$^{-1}$): rate of leaving $E$. The latent period is Exp$(\sigma)$ with mean $1/\sigma$.
+  \item $\gamma$ (day$^{-1}$): rate of leaving $I$. The infectious period is Exp$(\gamma)$ with mean $1/\gamma$.
+\end{itemize}
+Note that the basic SEIR model assumes \emph{exponentially distributed} latent and infectious periods, not fixed ones; Section~7 relaxes this.
+
+% =============================================================
+\section{The basic reproduction number}
+
+\subsection{Derivation}
+Follow one infected individual in a fully susceptible population. They pass through $E$ without transmitting, reach $I$ (with certainty in the closed model),
+and then infect others at rate $\beta$ for an expected time $1/\gamma$. Hence
+\[
+\Ro=\underbrace{1}_{P(\text{reach } I)}\times\frac{\beta}{\gamma}=\frac{\beta}{\gamma}.
+\]
+For the baseline, $\Ro=0.5/0.1=5$. The latent period does not appear: it delays transmission but does not change how much transmission occurs.
+
+\subsection{With births and deaths}
+If individuals also die at per-capita rate $\mu$ (with births balancing deaths), some die before becoming infectious, and the infectious period is shortened:
+\[
+\Ro=\underbrace{\frac{\sigma}{\sigma+\mu}}_{P(\text{survive } E)}\times\frac{\beta}{\gamma+\mu}.
+\]
+For an acute infection $\mu$ is negligible: with a 50-year life expectancy, $\Ro=4.996$ instead of 5. For infections whose latent period is comparable to the
+human lifespan, the factor $\sigma/(\sigma+\mu)$ matters greatly. TB is the main example (Weeks~9--10). Week~4 develops the general \emph{next-generation} method behind this
+argument.
+
+\begin{keybox}[``Latency does not change $\Ro$''---with two qualifications]
+(i) It is true for a fixed $\beta$ and $\gamma$ in a closed population; with mortality, latency reduces $\Ro$ through $\sigma/(\sigma+\mu)$. (ii) When $\Ro$ is
+\emph{estimated} from an observed growth rate, the assumed latent period matters a great deal (Section~4.2). A modeller who ignores latency will underestimate $\Ro$.
+\end{keybox}
+
+% =============================================================
+\section{Early growth: what latency changes}
+
+\subsection{The growth rate}
+Early on, $s\approx1$ and the infected compartments obey a linear system:
+\[
+\frac{d}{dt}\begin{pmatrix}E\\ I\end{pmatrix}=\underbrace{\begin{pmatrix}-\sigma & \beta\\ \sigma & -\gamma\end{pmatrix}}_{J}\begin{pmatrix}E\\ I\end{pmatrix}.
+\]
+Solutions grow like $e^{rt}$, where $r$ is the dominant eigenvalue of $J$, the larger root of $\det(J-rI)=0$:
+\[
+(r+\sigma)(r+\gamma)=\sigma\beta
+\quad\Longleftrightarrow\quad
+\Ro=\Big(1+\frac{r}{\sigma}\Big)\Big(1+\frac{r}{\gamma}\Big),
+\qquad
+r=\frac{-(\sigma+\gamma)+\sqrt{(\sigma-\gamma)^2+4\sigma\beta}}{2}.
+\]
+For the baseline, $r=0.170$ per day (doubling time 4.1 days), compared with $r=\beta-\gamma=0.40$ per day (doubling time 1.7 days) in the SIR model with the same $\beta$ and $\gamma$.
+\emph{At the same $\Ro$, latency slows early growth}, because each generation of infection now takes longer. The SEIR generation interval is the latent period plus a
+time within the infectious period, with mean $1/\sigma+1/\gamma=15$ days, compared with 10 days for the SIR model.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{fig_seir_vs_sir.pdf}\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering\includegraphics[width=\linewidth]{fig_growth.pdf}\end{minipage}
+\caption{Left: SEIR and SIR with the same $\Ro=5$ ($\beta=0.5$, $\gamma=0.1$; SEIR latent period 5 days). Right: early growth rate against mean latent period at fixed $\Ro=5$.}
+\label{fig:seirsir}
+\end{figure}
+
+\subsection{Two ways to compare SEIR with SIR}
+What ``SEIR versus SIR'' shows depends on what is held fixed.
+\begin{itemize}
+  \item \textbf{Same $\beta$ and $\gamma$ (same $\Ro$)}, as in the lecture: SEIR grows more slowly, peaks later and lower, and has the same final size.
+  \item \textbf{Same observed growth rate $r$} (the usual situation when fitting data): the SEIR model needs a \emph{larger} $\Ro$ to match the data. With $r=0.17$ and $\gamma=0.1$,
+        an SIR analysis gives $\Ro=1+r/\gamma=2.7$; the SEIR analysis gives 5. The herd immunity threshold changes from 63\% to 80\%. This is the generation-interval
+        effect discussed in Week~5.
+\end{itemize}
+
+% =============================================================
+\section{Peak timing, peak height and final size}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\linewidth]{fig_latent.pdf}
+\caption{$I(t)$ for latent periods of 2, 5 and 10 days at fixed $\Ro=5$ ($\beta=0.5$, $\gamma=0.1$), with the SIR curve for comparison.}
+\label{fig:latent}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model ($\Ro=5$) & Growth rate $r$ & Peak prevalence of $I$ & Day of peak & Final size \\
+\midrule
+SIR (no latency) & 0.400 & 48.0\% & 15 & 99.3\% \\
+SEIR, latent 2 days & 0.239 & 39.2\% & 26 & 99.3\% \\
+SEIR, latent 5 days & 0.170 & 30.6\% & 38 & 99.3\% \\
+SEIR, latent 10 days & 0.124 & 22.8\% & 52 & 99.3\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+A longer latent period delays the peak considerably and, at this $\Ro$, lowers peak prevalence of infectious people by more than half. The final size is identical.
+
+\subsection{The final size does not depend on $\sigma$}
+Dividing $ds/dt=-\beta s i$ by $dr/dt=\gamma i$ gives $ds/dr=-\Ro s$, exactly as in the SIR model. As $t\to\infty$, $e,i\to0$, so $1-z=e^{-\Ro z}$ (for small initial
+infection). For $\Ro=5$, $z=0.993$. Latency changes \emph{when} people are infected, not \emph{how many}. This is a special case of the general result that the final
+size of a homogeneous-mixing epidemic depends only on $\Ro$ \citep{ma2006}.
+
+\subsection{A conserved quantity, and what peaks when}
+Since $d(s+e+i)/dt=-\gamma i$ and $d(\ln s)/dt=-\beta i$, the quantity
+\[
+V=s+e+i-\frac{1}{\Ro}\ln s
+\]
+is constant along solutions (it varies by less than $10^{-10}$ in the numerical solution). Moreover,
+$\frac{d}{dt}(e+i)=\beta s i-\gamma i=\gamma i(\Ro s-1)$, so the \emph{total infected} $e+i$ peaks exactly when $s=1/\Ro$ (where $R_e=1$), as in the SIR model. The infectious
+class $I$ peaks \emph{later}, because people infected just before that point are still in $E$. Peak $I$ occurs when $\sigma E=\gamma I$. The lag between peak
+incidence of infection and peak prevalence of infectiousness is one reason case counts by report date lag behind transmission.
+
+% =============================================================
+\section{Solving the SEIR model numerically}
+
+The SEIR system has no closed-form solution, so we solve it numerically. Euler's method replaces derivatives by forward differences:
+\[
+S_{n+1}=S_n-\beta S_nI_n\Delta t,\quad E_{n+1}=E_n+(\beta S_nI_n-\sigma E_n)\Delta t,\quad I_{n+1}=I_n+(\sigma E_n-\gamma I_n)\Delta t .
+\]
+The class dataset \texttt{data/week3\_seir\_simulations.csv} was generated with daily Euler steps. For the baseline, the peak of $I$ is 0.3191 with $\Delta t=1$, 0.3126 with
+$\Delta t=0.5$, 0.3075 with $\Delta t=0.1$ and 0.3064 with $\Delta t=0.01$, against 0.3063 from an adaptive solver. Use an adaptive solver for analysis, and check any fixed-step result by halving the step.
+
+\begin{lstlisting}
+library(deSolve)
+seir <- function(t, y, p) with(as.list(c(y, p)), {
+  list(c(-beta * S * I, beta * S * I - sigma * E, sigma * E - gamma * I, gamma * I))
+})
+out <- ode(c(S = 0.99, E = 0.01, I = 0, R = 0), seq(0, 160, 1), seir,
+           c(beta = 0.5, sigma = 0.2, gamma = 0.1))
+\end{lstlisting}
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy.integrate import solve_ivp
+def seir(t, y, beta, sigma, gamma):
+    S, E, I, R = y
+    return [-beta*S*I, beta*S*I - sigma*E, sigma*E - gamma*I, gamma*I]
+sol = solve_ivp(seir, (0, 160), [0.99, 0.01, 0, 0], args=(0.5, 0.2, 0.1),
+                t_eval=np.arange(161), rtol=1e-8)
+\end{lstlisting}
+\texttt{scipy.integrate.odeint} (used in the lecture) also works; \texttt{solve\_ivp} is the recommended modern interface.
+
+% =============================================================
+\section{Beyond exponential latency: the linear chain trick}
+
+Exponential latency implies that many people leave $E$ almost immediately; the most likely latent period is zero. Real latent periods are more concentrated around their
+mean. A standard fix is to split $E$ into $k$ sub-stages $E_1,\dots,E_k$, each left at rate $k\sigma$. The total time in $E$ then has an Erlang (gamma) distribution with mean
+$1/\sigma$ and coefficient of variation $1/\sqrt k$ \citep{wearing2005}:
+\[
+\frac{dE_1}{dt}=\beta\frac{SI}{N}-k\sigma E_1,\qquad \frac{dE_j}{dt}=k\sigma(E_{j-1}-E_j)\ (j\ge2),\qquad \frac{dI}{dt}=k\sigma E_k-\gamma I .
+\]
+The growth rate now solves $\big(1+\frac{r}{k\sigma}\big)^k\big(1+\frac{r}{\gamma}\big)=\Ro$, which tends to $e^{r/\sigma}(1+r/\gamma)=\Ro$ as $k\to\infty$ (a fixed latent period).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Latent stages $k$ (mean 5 days) & $r$ & Peak $I$ & Day of peak & Final size \\
+\midrule
+1 (exponential) & 0.170 & 30.6\% & 38 & 99.3\% \\
+2 & 0.157 & 31.2\% & 41 & 99.3\% \\
+4 & 0.151 & 31.7\% & 43 & 99.3\% \\
+16 (nearly fixed) & 0.146 & 32.2\% & 44 & 99.3\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+At fixed $\Ro$ and mean latent period, a \emph{less variable} latent period gives \emph{slower} growth and a later, slightly higher peak (Figure~\ref{fig:erlang}). In the
+exponential model, the people who leave $E$ early start transmission chains sooner. The final size is unchanged. The same distributional assumption matters even more when $\Ro$ is
+estimated from $r$ (Week~5).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.66\linewidth]{fig_erlang.pdf}
+\caption{SEIR with Erlang-distributed latent periods (mean 5 days, $k$ stages), $\Ro=5$.}
+\label{fig:erlang}
+\end{figure}
+
+\begin{beyondbox}[Going further: pre-symptomatic and asymptomatic infection]
+To represent pre-symptomatic transmission, split $I$ into a pre-symptomatic infectious stage $I_p$ and a symptomatic stage $I_s$. Symptom-based isolation then acts only on
+$I_s$. The fraction of transmission occurring in $I_p$ is the quantity $\theta$ of \citet{fraser2004}, which determines whether case isolation can control an outbreak.
+Asymptomatic infection adds a parallel branch $E\to I_a\to R$ with its own (usually lower) infectiousness. These structures were central to COVID-19 models.
+\end{beyondbox}
+
+\begin{beyondbox}[Going further: SEIR with demography and recurrent epidemics]
+With births and deaths, the SEIR model has an endemic equilibrium $s^*=1/\Ro$ when $\Ro>1$. Trajectories approach it through \emph{damped oscillations}, whose period depends on the
+generation time and the birth rate. Adding seasonal forcing of $\beta$ (school terms) can sustain these oscillations. This explains the regular biennial measles epidemics seen
+in large cities before vaccination \citep{keeling2008}.
+\end{beyondbox}
+
+% =============================================================
+\section{Interventions in the SEIR model}
+
+Choose the parameter that the intervention actually changes:
+\begin{itemize}
+  \item \textbf{Distancing, lockdowns, masks}: reduce $\beta$. They do \emph{not} change $\sigma$, which is a biological property of the pathogen.
+  \item \textbf{Isolation of symptomatic cases}: shortens effective infectiousness (raises $\gamma$, or removes $I_s$ in the extended model).
+  \item \textbf{Quarantine of contacts}: removes people from $E$ (and $I_p$) before they transmit. It works best when the latent period is long, because there is time to trace contacts.
+  \item \textbf{Vaccination or prophylaxis}: lowers $s_0$, or moves exposed people out of $E$ (post-exposure prophylaxis, e.g.\ for rabies or measles).
+\end{itemize}
+Timing matters. With $\Ro=5$ and a 40\% reduction in $\beta$ starting on day 30 (Figure~\ref{fig:interv}), the peak of $I$ falls only from 30.6\% to 27.7\%, and the final size from 99.3\% to 96.3\%.
+By day 30, the epidemic is almost at its peak and most of the population is already infected, although many are still in $E$. Latency hides the scale of an epidemic: by
+the time infectious cases are numerous, a large wave of exposed people is already on its way.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.66\linewidth]{fig_intervention.pdf}
+\caption{SEIR baseline ($\Ro=5$) with and without a 40\% reduction in $\beta$ from day 30 (dotted line).}
+\label{fig:interv}
+\end{figure}
+
+% =============================================================
+\section{Limitations and critical perspectives}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Homogeneous mixing and a closed population}, as in the SIR model (Week~2).
+  \item \textbf{Exponential periods.} The basic model assumes memoryless latent and infectious periods, not fixed ones. Section~7 shows how this biases timing; it biases $\Ro$ estimates even more
+        (Week~5).
+  \item \textbf{One infectious class.} The model cannot distinguish pre-symptomatic, symptomatic and asymptomatic transmission. Policies that act on symptoms need these distinctions.
+  \item \textbf{``Latent'' means different things.} In acute infections it lasts days; in TB, ``latent infection'' is a long-lived reservoir with reactivation. Using a single $E$ class for TB is a
+        conceptual starting point only (Weeks~9--10).
+  \item \textbf{Comparisons depend on what is held fixed.} ``SEIR epidemics are slower'' holds at fixed $\Ro$. At a fixed observed growth rate, the SEIR model implies \emph{greater}
+        transmissibility. Always say which comparison you are making.
+\end{enumerate}
+
+% =============================================================
+\section{Exercises}
+\ifsolutions\else\emph{Worked solutions will be released after the tutorial.}\fi
+
+\begin{exercise}[Parameters]
+An infection has a mean latent period of 3 days, a mean infectious period of 7 days and $\Ro=2.1$.
+(a) Give $\sigma$, $\gamma$ and $\beta$, with units.
+(b) What is the mean generation interval in the SEIR model?
+(c) Explain why ``exposed'' is not the same as ``infected but asymptomatic''.
+\end{exercise}
+\solution{(a) $\sigma=1/3$ day$^{-1}$, $\gamma=1/7$ day$^{-1}$, $\beta=\Ro\gamma=0.3$ day$^{-1}$.
+(b) $1/\sigma+1/\gamma=10$ days. With an exponential infectious period, the time from becoming infectious to a given transmission is Exp$(\gamma)$.
+(c) $E$ means not yet infectious. Pre-symptomatic and asymptomatic people can be infectious and belong in $I$ (or $I_p$, $I_a$).}
+
+\begin{exercise}[Growth rate]
+(a) Linearise the SEIR model about the disease-free state and show that $r$ satisfies $(r+\sigma)(r+\gamma)=\sigma\beta$.
+(b) Compute $r$ and the doubling time for $\beta=0.5$, $\sigma=0.2$ and $\gamma=0.1$, and compare with the SIR model with the same $\beta$ and $\gamma$.
+(c) Show that $\Ro=(1+r/\sigma)(1+r/\gamma)$.
+\end{exercise}
+\solution{(a) With $s\approx1$: $\dot E=\beta I-\sigma E$ and $\dot I=\sigma E-\gamma I$. The characteristic equation of $\begin{pmatrix}-\sigma&\beta\\\sigma&-\gamma\end{pmatrix}$ is
+$(r+\sigma)(r+\gamma)-\sigma\beta=0$.
+(b) $r=[-0.3+\sqrt{0.01+0.4}]/2=(-0.3+0.6403)/2=0.170$ day$^{-1}$, doubling time $\ln2/0.170=4.1$ days. SIR: $r=0.4$, doubling time 1.7 days.
+(c) Divide $(r+\sigma)(r+\gamma)=\sigma\beta$ by $\sigma\gamma$.}
+
+\begin{exercise}[Getting $\Ro$ wrong]
+Early case counts grow at $r=0.17$ per day, and the mean infectious period is 10 days.
+(a) Estimate $\Ro$ assuming no latent period.
+(b) Estimate $\Ro$ assuming a 5-day exponentially distributed latent period.
+(c) Compare the implied herd immunity thresholds and comment.
+\end{exercise}
+\solution{(a) $\Ro=1+0.17\times10=2.7$.
+(b) $(1+0.17\times5)(1+1.7)=1.85\times2.7=5.0$.
+(c) $1-1/2.7=63\%$ vs $1-1/5=80\%$. Ignoring latency underestimates transmissibility and the vaccination needed. The latent period is a timing parameter only at fixed $\beta$ and $\gamma$, not when $\Ro$ is inferred from growth.}
+
+\begin{exercise}[$\Ro$ with demography]
+(a) With per-capita death rate $\mu$ in all compartments, derive $\Ro=\frac{\sigma}{\sigma+\mu}\cdot\frac{\beta}{\gamma+\mu}$.
+(b) Evaluate the factor $\sigma/(\sigma+\mu)$ for an acute infection (latent period 5 days, life expectancy 50 years) and for a TB-like infection (mean progression time 10 years).
+\end{exercise}
+\solution{(a) From $E$, the competing exits are progression ($\sigma$) and death ($\mu$), so $P(\text{reach } I)=\sigma/(\sigma+\mu)$. In $I$, the infective transmits at rate $\beta$ for mean time $1/(\gamma+\mu)$. Multiply.
+(b) Acute: $\mu=1/18250$ day$^{-1}$, so the factor is $0.2/(0.2+0.0000548)=0.9997$. TB-like: $0.1/(0.1+0.02)=0.83$ per year, a substantial reduction.}
+
+\begin{exercise}[Final size and peaks]
+(a) Show that the SEIR final size satisfies $1-z=e^{-\Ro z}$, whatever the value of $\sigma$.
+(b) Verify that $V=s+e+i-\Ro^{-1}\ln s$ is constant along solutions.
+(c) Show that $e+i$ peaks when $s=1/\Ro$, and explain why $i$ peaks later.
+\end{exercise}
+\solution{(a) $ds/dr=-\beta si/(\gamma i)=-\Ro s$, so $s=s_0e^{-\Ro r}$. As $t\to\infty$, $e=i=0$ and $r_\infty=1-s_\infty$. With $s_0\to1$ this gives $1-z=e^{-\Ro z}$.
+(b) $\dot V=-\beta si+(\beta si-\sigma e)+(\sigma e-\gamma i)-\Ro^{-1}(-\beta i)=-\gamma i+\gamma i=0$.
+(c) $\frac{d}{dt}(e+i)=\gamma i(\Ro s-1)$, which is zero at $s=1/\Ro$. At that moment many recently infected people are still in $E$ and continue to enter $I$, so $i$ keeps rising until $\sigma e=\gamma i$.}
+
+\begin{exercise}[Erlang latency]
+(a) For $k$ latent stages each left at rate $k\sigma$, show that the time in $E$ has mean $1/\sigma$ and variance $1/(k\sigma^2)$.
+(b) Show that the growth rate satisfies $(1+r/(k\sigma))^k(1+r/\gamma)=\Ro$, and find its limit as $k\to\infty$.
+(c) Explain why a less variable latent period slows growth at fixed $\Ro$.
+\end{exercise}
+\solution{(a) The time in $E$ is a sum of $k$ independent Exp$(k\sigma)$ variables: mean $k/(k\sigma)$, variance $k/(k\sigma)^2$.
+(b) The generation interval is $L+U$ with $L\sim$ Erlang$(k,k\sigma)$ and $U\sim$ Exp$(\gamma)$, so by Euler--Lotka $1/\Ro=M_L(-r)M_U(-r)=(1+r/(k\sigma))^{-k}(1+r/\gamma)^{-1}$. As $k\to\infty$, $(1+r/(k\sigma))^k\to e^{r/\sigma}$.
+(c) By Jensen's inequality, $M_L(-r)=\E e^{-rL}\ge e^{-r/\sigma}$, with equality for fixed $L$. A more variable $L$ has a larger $M_L(-r)$ at a given $r$, so a larger $r$ is needed to satisfy $M_L(-r)M_U(-r)=1/\Ro$. Hence less variable latency gives smaller $r$: 0.146 vs 0.170 per day in Section~7.}
+
+\begin{exercise}[Euler steps and the class dataset]
+Starting from $S=0.99$, $E=0.01$, $I=R=0$ with $\beta=0.5$, $\sigma=0.2$, $\gamma=0.1$ and $\Delta t=1$:
+(a) compute two Euler steps and compare with the first rows of \texttt{data/week3\_seir\_simulations.csv};
+(b) why does the infectious class stay at zero for the first instant, and what does this imply about early case counts?
+\end{exercise}
+\solution{(a) Step 1: $\beta SI=0$, so $S_1=0.99$, $E_1=0.01-0.002=0.008$, $I_1=0.002$. Step 2: $\beta S_1I_1=0.00099$, so $S_2=0.98901$, $E_2=0.008+0.00099-0.0016=0.00739$, $I_2=0.002+0.0016-0.0002=0.0034$. These match the dataset exactly, which confirms it was generated by daily Euler steps.
+(b) All initial infections are latent, and new infectious cases appear only as people leave $E$. Early incidence therefore lags infection, and the first weeks can look deceptively quiet.}
+
+\begin{exercise}[Interventions]
+(a) A colleague models a lockdown by reducing $\sigma$ at day 30. Explain why this is wrong, and what the correct change is.
+(b) Using the module or the script, explain why a 40\% reduction in $\beta$ from day 30 changes the final size only from 99.3\% to 96.3\% when $\Ro=5$.
+(c) For which infections is quarantine of contacts (removing people from $E$) most effective, and why?
+\end{exercise}
+\solution{(a) $\sigma$ is a property of the pathogen's within-host progression; lockdown reduces contacts, i.e.\ $\beta$. Reducing $\sigma$ would lengthen the latent period, which merely delays the epidemic and has no counterpart in policy.
+(b) The SEIR peak is at day 38, so by day 30 most people are already infected (in $E$, $I$ or $R$). The reduced $R_e$ acts on a small remaining susceptible pool. Earlier action is needed.
+(c) Infections with a long latent period relative to tracing delays, and little pre-symptomatic transmission (e.g.\ Ebola, smallpox). Contacts can be found and quarantined before they become infectious.}
+
+% =============================================================
+\section{Seminar discussion questions}
+\begin{enumerate}[label=\textbf{D\arabic*.}]
+  \item ``Latency changes when cases appear, not whether transmission occurs.'' Give one setting where this is true and one where it is misleading.
+  \item Early COVID-19 models differed in whether they included latency and pre-symptomatic transmission. How would each choice affect advice on contact tracing and on how quickly hospitals would fill?
+  \item The basic SEIR model treats latent periods as exponential. Find published estimates of a latent or incubation period distribution and discuss which $k$ would be appropriate.
+  \item Why might a ministry of health see a ``quiet'' first two weeks of an outbreak, then a sudden surge? Use the SEIR model in your answer.
+\end{enumerate}
+
+% =============================================================
+\section{Reading and resources}
+
+\paragraph{Required.} \citet{keeling2008}, Chapter~2 (SIR and SEIR models); \citet{wearing2005} (why the latent and infectious period distributions matter).
+
+\paragraph{Recommended.} \citet{vynnycky2010}, Chapter~4; \citet{fraser2004} on pre-symptomatic transmission; \citet{wallinga2007} on growth rates and generation intervals.
+
+\paragraph{Lab.} Run \texttt{R/week03\_seir/week03\_seir\_figures.R}, the original \texttt{seir\_basic\_sim} scripts (R and Python) and the interactive module \texttt{docs/week03\_seir\_module.html}.
+Next week: $\Ro$ in depth, generation times and the next-generation matrix.
+
+% =============================================================
+\begin{thebibliography}{99}\small
+\bibitem[Fraser et al.(2004)]{fraser2004} Fraser C, Riley S, Anderson RM, Ferguson NM (2004). Factors that make an infectious disease outbreak controllable. \emph{PNAS} 101:6146--6151.
+\bibitem[Keeling and Rohani(2008)]{keeling2008} Keeling MJ, Rohani P (2008). \emph{Modeling Infectious Diseases in Humans and Animals}. Princeton University Press.
+\bibitem[Ma and Earn(2006)]{ma2006} Ma J, Earn DJD (2006). Generality of the final size formula for an epidemic of a newly invading infectious disease. \emph{Bulletin of Mathematical Biology} 68:679--702.
+\bibitem[Vynnycky and White(2010)]{vynnycky2010} Vynnycky E, White RG (2010). \emph{An Introduction to Infectious Disease Modelling}. Oxford University Press.
+\bibitem[Wallinga and Lipsitch(2007)]{wallinga2007} Wallinga J, Lipsitch M (2007). How generation intervals shape the relationship between growth rates and reproductive numbers. \emph{Proceedings of the Royal Society B} 274:599--604.
+\bibitem[Wearing et al.(2005)]{wearing2005} Wearing HJ, Rohani P, Keeling MJ (2005). Appropriate models for the management of infectious diseases. \emph{PLoS Medicine} 2:e174.
+\end{thebibliography}
+
+\end{document}
