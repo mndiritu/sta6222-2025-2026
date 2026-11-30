@@ -2,11 +2,11 @@
 % STA 6222 – Week 5 student handout: Parameter Estimation & Model Fitting
 % Build (from this folder):  make            -> student + solutions PDFs
 % Figures/numbers: Rscript R/week05_parameter_estimation/week05_estimation_demo.R  (repo root)
+% Scope follows the Lecture 05a slides (introductory level).
 % -------------------------------------------------------------
 \documentclass[11pt,a4paper]{article}
 \newcommand{\handoutweek}{Week 5}
 \input{../handout-preamble}
-\newcommand{\NB}{\operatorname{NB}}
 
 \begin{document}
 
@@ -17,156 +17,156 @@
 {\large Student handout\ifsolutions{} -- with solutions\fi}
 \end{tcolorbox}
 
-\paragraph{How to use this handout.} It accompanies the Week~5 lecture and the interactive module
-\texttt{docs/parameter\_estimation\_app.html}. The lecture introduces three workflows for
-estimating transmission parameters from data. This handout gives the statistical theory behind each,
-works them through on an outbreak whose true parameters we know, and discusses what can go wrong.
-Boxes marked \emph{Going further} cover material beyond the lecture: renewal-equation methods,
-Bayesian and simulation-based inference, and critical perspectives for seminar discussion. Every
-number and figure comes from \texttt{R/week05\_parameter\_estimation/week05\_estimation\_demo.R}.
-The simulated data are in \texttt{data/week5\_synthetic\_outbreak.csv}.
+\paragraph{How to use this handout.} It follows the Week~5 lecture. In earlier weeks we \emph{assumed} values for
+$\beta$, $\sigma$ and $\gamma$. This week we reverse the question: given case data, how do we estimate them?
+The aim is an introduction to three simple methods and the main pitfalls, not a full course in model fitting.
+Every number comes from \texttt{R/week05\_parameter\_estimation/week05\_estimation\_demo.R}, and the data are in
+\texttt{data/week5\_synthetic\_outbreak.csv}.
 
 \begin{keybox}[By the end of Week 5 you should be able to]
 \begin{enumerate}[label=\arabic*.]
-  \item Write an epidemic statistical model as a \emph{process model} plus an \emph{observation model}, and derive its likelihood.
-  \item Estimate the early growth rate $r$ with Poisson and negative binomial GLMs, and diagnose overdispersion.
-  \item Convert $r$ into $\Ro$ through the generation-interval distribution, and explain why the data alone cannot do this.
-  \item Fit an SIR model to incidence data by maximum likelihood, and build profile-likelihood confidence intervals.
-  \item Recognise structural and practical non-identifiability, and propose remedies.
-  \item Estimate $\Ro$ from a serosurvey via the final-size relation, allowing for imperfect tests.
-  \item Critically assess published parameter estimates and the uncertainty they report.
+  \item \textbf{Estimate} the early growth rate $r$ and doubling time from incidence data.
+  \item \textbf{Translate} $r$ into $\Ro$ using the SIR or SEIR model.
+  \item \textbf{Fit} an SIR model to counts using a Poisson likelihood.
+  \item \textbf{Apply} the final-size equation to estimate $\Ro$ after an epidemic.
+  \item \textbf{Identify} pitfalls: window choice, identifiability, overdispersion and reporting delays.
 \end{enumerate}
 \end{keybox}
 
-\tableofcontents
-
 % =============================================================
-\section{The estimation problem}
+\section{The estimation pipeline}
 
-In Weeks 1--4 we assumed values for parameters such as $\beta$, $\gamma$ and $I_0$ and studied the
-dynamics they produced. In practice the parameters are unknown and must be learned from data that
-are incomplete, noisy and delayed. Estimation is what links a mathematical model to public-health
-decisions. Forecasts, intervention comparisons and vaccination targets all inherit the uncertainty
-in the parameters behind them.
-
-\subsection{Process model and observation model}
-\begin{definition}
-A \emph{process model} describes how the true epidemic state evolves, for example the SIR equations with
-parameters $\phi=(\beta,\gamma,I_0)$, producing true incidence $\lambda_t(\phi)$. An \emph{observation model}
-describes how the data $y_t$ are generated given the true state, for example
-$Y_t\mid\lambda_t\sim\NB(\rho\lambda_t,k)$. Together they define the likelihood
-\[
-L(\theta)=p(y_{1:T}\mid\theta)=\prod_{t=1}^T p\big(y_t\mid\lambda_t(\phi),\psi\big),\qquad\theta=(\phi,\psi),\ \psi=(\rho,k).
-\]
-\end{definition}
-The product form assumes that observations are conditionally independent given a
-\emph{deterministic} process. This is a strong assumption, discussed in Section~\ref{sec:critical}. With a stochastic process model the likelihood
-becomes an integral over unobserved paths, $p(y_{1:T}\mid\theta)=\int p(y_{1:T}\mid x_{1:T},\psi)\,p(x_{1:T}\mid\phi)\,dx_{1:T}$.
-This is a state-space model, and it needs the simulation-based methods sketched in Section~\ref{sec:further}.
+Every estimation problem has two parts.
+\begin{itemize}
+  \item The \textbf{process model} is the biology: the SIR or SEIR equations with parameters $\beta$, $\sigma$, $\gamma$.
+        Its output is the true number of new infections each day, $\lambda_t$. We never observe this directly.
+  \item The \textbf{observation model} describes how the data arise from the truth. Only a fraction $\rho$ of infections is
+        reported, counts fluctuate from day to day, and reports arrive late. The simplest choice is
+        $Y_t\sim\text{Poisson}(\rho\lambda_t)$.
+\end{itemize}
 
 \begin{keybox}
-We never fit ``the model'' to data. We fit the model's \emph{predictions of what we would observe}, through an explicit
-observation model. Most estimation errors in the literature trace back to an implicit or wrong observation model.
+We do not fit ``the model'' to data. We fit the model's \emph{prediction of what we would observe} to what we actually observed.
+That needs both a process model and an observation model.
 \end{keybox}
 
-\subsection{Epidemic data}
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}p{3.1cm}XX@{}}
-\toprule
-\textbf{Data stream} & \textbf{Informs} & \textbf{Typical biases} \\
-\midrule
-Case incidence & Growth rate, timing, $\Rt$ & Under-reporting ($\rho<1$), testing changes, reporting delays, weekday effects \\
-Prevalence surveys & $I(t)$ directly & Rare, expensive; sensitivity of test \\
-Seroprevalence & Cumulative infection, final size, $\rho$ & Test sensitivity/specificity, waning antibodies, non-random samples (e.g.\ blood donors) \\
-Deaths, hospitalisations & Severity; lagged incidence & Long, variable delays; depend on IFR and age structure \\
-Clinical / household studies & $\gamma$, $\sigma$, generation interval & Small samples; settings may differ \\
-Contact surveys & Contact matrices, $c$ & Recall bias; mostly from high-income settings \citep{mossong2008} \\
-Pathogen genomes & Growth rate, $\Rt$, introductions & Sampling design; phylodynamic model assumptions \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\paragraph{Parameters are rates.} In ODE models, $\beta$, $\sigma$ and $\gamma$ are rates per day. The mean infectious period is
+$D=1/\gamma$ and the mean latent period is $L=1/\sigma$; a 5-day infectious period gives $\gamma=0.2$ per day.
 
-\subsection{Parameters are rates}
-In continuous-time compartmental models, parameters are \emph{rates} (events per unit time), not probabilities:
-\begin{itemize}
-  \item $\beta=c\,p$: contacts per day times the probability of transmission per contact (units: day$^{-1}$);
-  \item $\gamma=1/D$, where $D$ is the mean infectious period. A 5-day period gives $\gamma=0.2$ day$^{-1}$;
-  \item $\sigma=1/L$, where $L$ is the mean latent period.
-\end{itemize}
-A rate $\lambda$ converts to a probability over an interval $\Delta t$ as $p=1-e^{-\lambda\Delta t}$. Conversely,
-$\lambda=-\ln(1-p)/\Delta t$. With $\gamma=0.2$ the daily probability of recovery is $1-e^{-0.2}=0.181$, not $0.2$.
-The two agree only for small $\lambda\Delta t$. This matters when converting between discrete-time and continuous-time models.
-
-\paragraph{Which parameters should come from the epidemic curve?} Very few. Natural-history parameters ($\gamma$, $\sigma$, the
-generation interval) are best estimated from clinical follow-up, household transmission studies or contact tracing. The epidemic
-curve is then used for $\beta$ (equivalently $\Ro$), and perhaps $\rho$ and $I_0$. Trying to estimate everything from one curve
-runs into identifiability problems (Section~\ref{sec:ident}).
-
-\subsection{A test case with known truth}
-To check methods, we simulated 200 days of daily reported cases from an SIR model with $N=10^6$, $\beta=0.3$,
-$\gamma=0.2$ (so $\Ro=1.5$ and $r=\beta-\gamma=0.1$ day$^{-1}$), $I_0=50$, reporting fraction $\rho=0.2$ and negative
-binomial noise with $k=20$ (Figure~\ref{fig:data}). There were 114\,390 reported cases, peaking at 3\,329 on day 88. The true final
-size is $z=0.583$. In what follows we treat these values as unknown and see which methods recover them.
+\paragraph{A test case with known truth.} To check each method, we simulated 200 days of reported cases from an SIR model with
+$N=10^6$, $\beta=0.3$, $\gamma=0.2$ (so $\Ro=1.5$ and $r=\beta-\gamma=0.1$ per day), $I_0=50$ and reporting fraction $\rho=0.2$
+(Figure~\ref{fig:data}). There were 114\,390 reported cases. We now pretend we do not know these values.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.72\linewidth]{fig_data.pdf}
+\includegraphics[width=0.66\linewidth]{fig_data.pdf}
 \caption{Simulated daily reported cases (dots) and the true expected reported incidence $\rho\lambda_t$ (line).}
 \label{fig:data}
 \end{figure}
 
-\begin{beyondbox}[Going further: simulate, then recover]
-Fitting a model to data simulated from that same model, with known parameters, is the most useful single check in
-applied modelling. It tests your code, your optimiser and the identifiability of your parameters before you meet real
-data. If a method cannot recover the truth when the model is \emph{correct}, it will not do better when the model is wrong.
-Make this a routine step: \citet{chowell2017} gives a template, and the Week~5 script is a worked example.
-\end{beyondbox}
+% =============================================================
+\section{Early exponential growth}
+
+Early in an epidemic almost everyone is susceptible ($S\approx1$ in proportions), so the SIR equation for $I$ becomes
+$dI/dt\approx(\beta-\gamma)I$. Its solution is exponential growth:
+\[
+I(t)\approx I_0e^{rt},\qquad r=\beta-\gamma,\qquad T_d=\frac{\ln2}{r}.
+\]
+\begin{itemize}
+  \item The \textbf{growth rate} $r$ is the slope of $\log(\text{cases})$ against time. On a log scale, early cases lie close to a straight line.
+  \item The \textbf{doubling time} $T_d$ is the time for cases to double.
+\end{itemize}
+
+\begin{example}[Doubling time]
+With $r=0.10$ per day, $T_d=\ln 2/0.10=6.9$ days. Conversely, cases that double every 7 days have $r=\ln2/7=0.099$ per day.
+\end{example}
+
+The approximation only holds in a \emph{window}: once susceptibles are depleted, behaviour changes or testing expands, the line bends
+(Section~\ref{sec:pitfalls}).
 
 % =============================================================
-\section{Workflow A: the early growth rate}
+\section{From growth rate to $\Ro$}
 
-\subsection{Exponential growth}
-While $S\approx N$, the SIR equation for $I$ is approximately linear, $dI/dt\approx(\beta-\gamma)I$, so
+The data give us $r$. What we usually want is $\Ro$. The link depends on the natural history of infection.
+
+\paragraph{SIR model.} With an exponentially distributed infectious period (rate $\gamma$), $r=\beta-\gamma=\gamma(\Ro-1)$, so
 \[
-I(t)\approx I_0e^{rt},\qquad r=\beta-\gamma=\gamma(\Ro-1),\qquad T_d=\frac{\ln2}{r}.
+\boxed{\;\Ro=1+\frac{r}{\gamma}=1+rD\;}
 \]
-More generally, any linear(ised) compartmental model grows at a rate given by the dominant eigenvalue of its Jacobian at
-the disease-free equilibrium. Incidence and prevalence then grow at the same rate $r$. On a log scale the early epidemic
-curve is a straight line with slope $r$.
 
-\subsection{Estimating $r$ with a GLM}
-It is tempting to regress $\log y_t$ on $t$ by ordinary least squares. There are three problems with this:
-(i) $\log 0$ is undefined, and the usual fixes (adding 1, dropping zeros) bias the slope;
-(ii) the variance of $\log y_t$ falls as counts rise, violating homoscedasticity;
-(iii) $\E\log Y\neq\log\E Y$, so back-transformed predictions are biased.
-A generalised linear model avoids all three:
+\paragraph{SEIR model.} Adding an exponentially distributed latent period (rate $\sigma$) gives
 \[
-Y_t\sim\text{Poisson}(\lambda_t),\qquad \log\lambda_t=a+rt .
+\boxed{\;\Ro=\Big(1+\frac{r}{\sigma}\Big)\Big(1+\frac{r}{\gamma}\Big)\;}
 \]
-The MLE solves the score equations $\sum_t(y_t-\hat\lambda_t)=0$ and $\sum_t t\,(y_t-\hat\lambda_t)=0$. Standard errors come
-from the inverse Fisher information $\big(\sum_t\hat\lambda_t\,x_tx_t^\top\big)^{-1}$, with $x_t=(1,t)^\top$.
+You will sometimes see $\Ro\approx1+r/\sigma+r/\gamma$. That is the same expression with the small term $r^2/(\sigma\gamma)$ dropped, so it
+slightly underestimates $\Ro$.
 
-\paragraph{Overdispersion.} Poisson assumes $\Var Y_t=\E Y_t$. Surveillance counts are nearly always more variable, because of
-clustering, reporting batches and heterogeneity. A check is the Pearson statistic $\hat\phi=X^2/(n-p)$, with
-$X^2=\sum_t(y_t-\hat\lambda_t)^2/\hat\lambda_t$. If $\hat\phi\gg1$, Poisson standard errors are too small by a factor of about
-$\sqrt{\hat\phi}$. Two remedies: a quasi-Poisson model, which inflates standard errors by $\sqrt{\hat\phi}$, or a negative binomial GLM with
-$\Var Y_t=\lambda_t+\lambda_t^2/\theta$. The negative binomial (\texttt{MASS::glm.nb}) is a full likelihood model and is preferred.
-
-\begin{example}[Early growth, days 1--40]
-The first 40 days contain 1\,484 reported cases. The Pearson dispersion is $\hat\phi=3.12$.
+\begin{example}[Same data, different $\Ro$]
+Cases double every 7 days, so $r=0.099$ per day. The mean infectious period is 5 days.
 \begin{center}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lc@{}}
 \toprule
-Model & $\hat r$ (day$^{-1}$) & 95\% CI & CI width \\
+Assumption & $\Ro$ \\
 \midrule
-Poisson GLM & 0.0968 & (0.0908, 0.1028) & 0.012 \\
-Negative binomial GLM ($\hat\theta=18.0$) & 0.1012 & (0.0913, 0.1111) & 0.020 \\
+SIR: $1+0.099\times5$ & 1.50 \\
+SEIR with a 3-day latent period: $(1+0.099\times3)(1+0.099\times5)$ & 1.94 \\
+\quad (approximation $1+0.297+0.495$) & (1.79) \\
 \bottomrule
 \end{tabular}
 \end{center}
-The negative binomial interval is 1.65 times wider, close to $\sqrt{3.12}=1.77$. The doubling time is $\ln2/0.1012=6.85$ days.
-Figure~\ref{fig:early} shows the fit.
+For the same observed growth, adding a latent period \emph{increases} the estimated $\Ro$.
+\end{example}
+
+\subsection{The general link: generation intervals}
+The \textbf{generation interval} is the time from a person being infected to them infecting someone else. If its distribution is $w(\tau)$,
+the \emph{Euler--Lotka equation} links $r$ and $\Ro$ for any distribution \citep{wallinga2007}:
+\[
+\frac{1}{\Ro}=\int_0^\infty e^{-r\tau}w(\tau)\,d\tau .
+\]
+The SIR and SEIR formulas are special cases. You do not need to manipulate this integral; you need the intuition:
+\begin{itemize}
+  \item short generations and fast growth give a \emph{small} $\Ro$;
+  \item long generations and fast growth give a \emph{large} $\Ro$.
+\end{itemize}
+Faster generations mean fewer secondary cases are needed to grow at the same speed. The generation interval cannot be read from the epidemic
+curve. It must come from contact-tracing or household studies.
+
+\begin{discbox}[Discussion: why did early COVID-19 $\Ro$ estimates differ?]
+From early Wuhan data, some groups estimated $\Ro\approx2.2$ and others $\Ro\approx5.7$. Using the formulas above, explain how differences in the
+estimated growth rate and in the assumed latent and infectious periods could produce such different answers.
+\end{discbox}
+
+% =============================================================
+\section{Method 1: the GLM approach}
+
+Case counts are counts, so we model them with a \textbf{Poisson generalised linear model} with a log link:
+\[
+Y_t\sim\text{Poisson}(\lambda_t),\qquad \log\lambda_t=a+rt .
+\]
+The coefficient of time is the growth rate $r$.
+
+\paragraph{Why not linear regression on $\log(\text{cases})$?} Days with zero cases have no logarithm, and the variance of counts grows with their
+mean, so the equal-variance assumption of ordinary least squares fails. The GLM handles both.
+
+\paragraph{The algorithm.}
+\begin{enumerate}
+  \item Select an early window, before the peak and before any intervention.
+  \item Fit \texttt{glm(cases \textasciitilde{} day, family = poisson)}.
+  \item The coefficient of \texttt{day} is $\hat r$; convert it to $T_d$ and $\Ro$.
+\end{enumerate}
+
+\begin{lstlisting}
+outbreak <- read.csv("data/week5_synthetic_outbreak.csv")
+early <- subset(outbreak, day <= 40)
+fit <- glm(cases ~ day, family = poisson, data = early)
+r_hat <- coef(fit)["day"]; confint(fit)["day", ]
+log(2) / r_hat          # doubling time
+1 + r_hat / 0.2         # R0 under SIR with a 5-day infectious period
+\end{lstlisting}
+
+\begin{example}[Early growth, days 1--40]
+The Poisson GLM gives $\hat r=0.097$ per day, 95\% CI $(0.091,\,0.103)$; the truth is 0.10. The doubling time is about 7 days, and
+$\hat\Ro=1+0.097/0.2\approx1.5$. Figure~\ref{fig:early} (left) shows the fit on a log scale.
 \end{example}
 
 \begin{figure}[ht]
@@ -177,397 +177,175 @@ Figure~\ref{fig:early} shows the fit.
 \begin{minipage}{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{fig_window.pdf}
 \end{minipage}
-\caption{Left: days 1--40 on a log scale with the negative binomial GLM fit. Right: $\hat r$ and 95\% CI as the end of the fitting window
-moves from day 20 to day 110. The dashed line is the true $r=0.1$.}
+\caption{Left: days 1--40 on a log scale with a fitted growth curve. Right: $\hat r$ and 95\% CI as the end of the fitting window moves from day 20 to
+day 110. The dashed line is the true $r=0.1$.}
 \label{fig:early}
 \end{figure}
 
-\subsection{Choosing the window}
-The exponential model holds only in a window. Figure~\ref{fig:early} (right) shows the trade-off. Short windows (ending at day 20,
-$\hat r=0.114$) are roughly unbiased but imprecise. Windows ending at days 40--60 are stable near 0.10. Longer windows are biased
-downwards by susceptible depletion: ending at day 110 gives $\hat r=0.067$, with a narrow interval that confidently excludes the truth.
-This is the general pattern of \emph{misspecification}: more data make the estimate more precise but not more accurate. Good practice:
-\begin{itemize}
-  \item choose the window on epidemiological grounds: before interventions, before changes in testing, and while the cumulative attack rate is small;
-  \item report the window and show a sensitivity plot like Figure~\ref{fig:early};
-  \item use dates of symptom onset rather than report dates where possible. Changes in reporting delay distort apparent growth.
-\end{itemize}
-
 % =============================================================
-\section{From growth rate to reproduction number}
+\section{Method 2: trajectory matching}
 
-\subsection{The Euler--Lotka relation}
-Let $w(\tau)$ be the density of the generation interval (Week~1). Incidence then satisfies the renewal equation
-\[
-i(t)=\Ro\int_0^\infty i(t-\tau)\,w(\tau)\,d\tau .
-\]
-Substituting $i(t)=Ce^{rt}$ and cancelling $Ce^{rt}$ gives
-\[
-\boxed{\;\frac{1}{\Ro}=\int_0^\infty e^{-r\tau}w(\tau)\,d\tau=M_w(-r)\;}
-\]
-where $M_w$ is the moment generating function of $w$ \citep{wallinga2007}. The data identify $r$. Turning $r$ into $\Ro$ requires
-$w$, which the epidemic curve alone cannot provide.
+Method 1 uses only the early phase. Trajectory matching uses the whole epidemic curve, in three steps.
+\begin{enumerate}
+  \item \textbf{Solve the ODEs.} For a candidate $\beta$, solve the SIR equations numerically to get predicted daily cases $\lambda_t(\beta)$.
+  \item \textbf{Compare with a likelihood.} If $Y_t\sim\text{Poisson}(\lambda_t)$ independently, the log-likelihood is
+  \[
+  \ell(\beta)=\sum_{t}\big[\,y_t\log\lambda_t(\beta)-\lambda_t(\beta)\,\big]+\text{const}.
+  \]
+  It is larger when the predicted curve is closer to the data.
+  \item \textbf{Optimise.} Find the $\hat\beta$ that maximises $\ell(\beta)$: the maximum-likelihood estimate (MLE). In R, \texttt{optim} does this.
+\end{enumerate}
 
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}Xll@{}}
-\toprule
-\textbf{Generation interval} & \textbf{$\Ro$ as a function of $r$} & \textbf{$\Ro$ at $\hat r=0.1012$, mean 5 days} \\
-\midrule
-Exponential, mean $T_g$ (SIR) & $1+rT_g=1+r/\gamma$ & 1.506 \\
-Gamma, shape $a$, scale $b$ & $(1+rb)^a$ & 1.610 \ ($a=4$, $b=1.25$, sd 2.5) \\
-Fixed at $T_g$ & $e^{rT_g}$ & 1.66 \\
-SEIR: latent $1/\sigma$ + infectious $1/\gamma$ & $(1+r/\sigma)(1+r/\gamma)$ & 1.963 \ (latent 3 days) \\
-\bottomrule
-\end{tabularx}
-\end{center}
-Note that the SEIR row has a longer mean generation interval (8 days) than the others. For a fixed mean $T_g$, Jensen's
-inequality gives $1+rT_g\le\Ro\le e^{rT_g}$. The exponential and fixed intervals are the extremes, and more variable
-generation intervals give smaller $\Ro$. Our data came from an SIR model, so the exponential row recovers the truth. With real data we
-would not know which row is right.
-
-\begin{discbox}[Discussion: the early COVID-19 $\Ro$ controversy]
-From similar Wuhan data in early 2020, \citet{li2020} estimated $\Ro\approx2.2$ and \citet{sanche2020} estimated $\Ro\approx5.7$.
-Much of the difference came from the growth rate (different data sources and windows, and changes in case definition) and from the
-assumed serial interval. Use the table above to explain how a modest difference in $r$ or $T_g$ can produce such different $\Ro$ values.
-Which estimate should a ministry of health have planned with?
-\end{discbox}
-
-% =============================================================
-\section{Workflow B: full-trajectory likelihood}
-
-\subsection{Model and likelihood}
-Instead of a summary of the early phase, we fit the whole curve. Treat $\gamma=0.2$ and $N$ as known (from clinical data and the census)
-and, for now, $I_0=50$. The parameters are $\theta=(\beta,\rho,k)$. For each candidate $\beta$ we solve the SIR ODEs (\texttt{deSolve::ode})
-and take daily incidence $\lambda_t(\beta)$ as the daily increase in cumulative infections. The negative binomial log-likelihood is
-\[
-\ell(\theta)=\sum_{t=1}^{T}\Big[\log\Gamma(y_t+k)-\log\Gamma(k)-\log y_t!+k\log\frac{k}{k+\mu_t}+y_t\log\frac{\mu_t}{k+\mu_t}\Big],\qquad \mu_t=\rho\lambda_t(\beta),
-\]
-with $\Var Y_t=\mu_t+\mu_t^2/k$. We maximise it numerically on an unconstrained scale, $(\log\beta,\ \operatorname{logit}\rho,\ \log k)$, with
-\texttt{optim}. This is the core of the script:
-
-\begin{lstlisting}
-nll <- function(theta, data = outbreak, I0_val = I0) {
-  beta <- exp(theta[1]); rho <- plogis(theta[2]); k <- exp(theta[3])
-  lam  <- sir_incidence(beta, I0_val)[data$day]         # solves the ODEs
-  -sum(dnbinom(data$cases, mu = rho * lam, size = k, log = TRUE))
-}
-mle <- optim(c(log(0.25), qlogis(0.3), log(5)), nll, method = "Nelder-Mead")
-\end{lstlisting}
+\paragraph{Why fix $\gamma$?} The epidemic curve is poor at separating $\beta$ and $\gamma$ (Section~\ref{sec:pitfalls}). So we fix $\gamma=0.2$ from
+clinical data on the infectious period, and estimate $\beta$ (and the reporting fraction $\rho$) from the curve.
 
 \begin{example}[Maximum-likelihood fit]
-The MLE is $\hat\beta=0.3002$ ($\hat\Ro=1.501$), $\hat\rho=0.198$ and $\hat k=20.1$, all within 1\% of the truth. Figure~\ref{fig:fit} shows the fitted mean
-and a 95\% predictive interval from the negative binomial quantiles.
+Fitting all 200 days gives $\hat\beta=0.300$, so $\hat\Ro=\hat\beta/\gamma=1.50$, and $\hat\rho=0.20$: the truth is recovered
+(Figure~\ref{fig:fit}). The script uses a negative binomial version of the likelihood to allow for extra noise; the idea is the same.
 \end{example}
 
 \begin{figure}[ht]
 \centering
-\begin{minipage}{0.52\linewidth}\centering
-\includegraphics[width=\linewidth]{fig_fit.pdf}
-\end{minipage}\hfill
-\begin{minipage}{0.46\linewidth}\centering
-\includegraphics[width=\linewidth]{fig_profile.pdf}
-\end{minipage}
-\caption{Left: data, MLE fit and 95\% predictive interval. Right: profile log-likelihood for $\Ro$. The dashed line is the $\chi^2_1$ cut-off, $-1.92$;
-the dotted line is the truth.}
+\includegraphics[width=0.62\linewidth]{fig_fit.pdf}
+\caption{Data, the best-fitting SIR curve and a 95\% prediction band.}
 \label{fig:fit}
 \end{figure}
 
-\subsection{Profile likelihood}
-For a parameter of interest $\psi$ (here $\Ro=\beta/\gamma$) with nuisance parameters $\eta$ (here $\rho,k$), the profile log-likelihood is
-$\ell_p(\psi)=\max_\eta\ell(\psi,\eta)$. By Wilks' theorem, $2\{\ell_p(\hat\psi)-\ell_p(\psi_0)\}\to\chi^2_1$ under regularity conditions. An
-approximate 95\% interval is therefore $\{\psi:\ell_p(\psi)\ge\ell_p(\hat\psi)-1.92\}$. Profile intervals are invariant to
-reparameterisation and can be asymmetric. They usually behave better than Wald intervals $\hat\psi\pm1.96\,\widehat{\text{se}}$ for nonlinear
-models \citep{pawitan2001}. Plotting profiles is also the most practical tool for diagnosing identifiability \citep{raue2009}: a flat profile means the data
-contain no information about that parameter.
-
-\begin{example}[Profile interval]
-The profile 95\% CI for $\Ro$ is $(1.498,\,1.505)$. It contains the truth, but it is remarkably narrow.
-\end{example}
-
-\begin{keybox}[Precision is conditional]
-That interval is conditional on $\gamma$, $I_0$ and $N$ being exactly right, on the SIR structure being correct, and on there being no process noise. None
-of these is true for real data. For example, if the infectious period is only known to lie between 4 and 7 days, the early-growth relation
-$\Ro=1+r/\gamma$ already spans $1.40$--$1.71$. That range is 45 times wider than the statistical interval. Uncertainty about fixed parameters and
-model structure usually dominates statistical uncertainty. Report it, for instance by refitting under alternative fixed values, or by using
-priors (Section~\ref{sec:further}).
-\end{keybox}
-
-\subsection{Model checking}
-\begin{itemize}
-  \item \textbf{Predictive intervals.} About 95\% of points should fall within the 95\% predictive band. Systematic runs outside it indicate misfit.
-  \item \textbf{Residuals.} Plot Pearson or randomised quantile residuals against time and fitted values. Look for trends (a time-varying $\beta$) and autocorrelation (process noise or reporting batches).
-  \item \textbf{Sensitivity.} Refit with different fixed values ($\gamma$, $I_0$, start date) and alternative observation models (Poisson vs NB, with or without weekday effects).
-  \item \textbf{Out-of-sample prediction.} Fit to the first part of the epidemic and score forecasts of the rest. This is the toughest and most honest test.
-\end{itemize}
-
-\begin{beyondbox}[Going further: avoidable errors]
-\citet{king2015} analysed models fitted during the 2014 West African Ebola epidemic. They identified two common errors that make intervals too narrow:
-fitting \emph{cumulative} case counts as if their increments were independent, and ignoring process noise by using a deterministic model. Cumulative
-counts are strongly autocorrelated: each value contains all previous ones, so treating them as independent overstates the information many times
-over. Always fit incidence. Prefer models in which the process is stochastic, or at least compare intervals with and without process noise.
-\end{beyondbox}
+This is the ideal case: the data were generated by the very model we fitted. With real data, a good fit does not prove the model is right.
 
 % =============================================================
-\section{Identifiability}\label{sec:ident}
+\section{Method 3: final size}
 
-\begin{definition}
-A parameter is \emph{structurally identifiable} if distinct values give distinct distributions of the data, $p(\cdot\mid\theta_1)\ne p(\cdot\mid\theta_2)$
-whenever $\theta_1\ne\theta_2$. It is \emph{practically identifiable} from a given data set if its confidence interval is finite and reasonably narrow.
-\end{definition}
-
-\paragraph{Reporting fraction versus initial size.} In the exponential phase $\E Y_t\approx\rho\,(\beta I_0)\,e^{rt}$, so early data identify only the
-product $\rho I_0$ (and $r$). Figure~\ref{fig:ident} (left) shows the consequence: with days 1--40 only, the log-likelihood over $(I_0,\rho)$ is a long ridge
-along $\rho I_0=\text{const}$. With all 200 days (right) the ridge collapses to a small region around the truth. The turnover of the epidemic, caused by depletion
-of the \emph{known} population $N$, reveals the true number of infections and hence $\rho$. The same logic makes $\rho$ and $N$ confounded if $N$ is unknown:
-only the effective susceptible population $\rho N$ can be learned from cases alone.
-
-\paragraph{Transmission versus recovery.} Early growth identifies $r=\beta-\gamma$ but not $\beta$ and $\gamma$ separately. The full SIR curve contains
-some information about $\gamma$ through its shape, but much less than a clinical study does.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.82\linewidth]{fig_identifiability.pdf}
-\caption{Log-likelihood contours (relative to maximum: $-1,-3,-10,-30$) over $(\log_{10}I_0,\rho)$, with $\beta$ at its true value. The $\times$ marks the truth.
-Early data identify only $\rho I_0$; the full epidemic identifies both.}
-\label{fig:ident}
-\end{figure}
-
-\paragraph{Remedies.} (i) Add a data stream that measures the confounded quantity directly. A serosurvey measures total infection and so pins down $\rho$
-(Section~\ref{sec:sero}). (ii) Fix parameters at external estimates, say so, and show sensitivity. (iii) Use informative priors in a Bayesian analysis,
-which propagates the external uncertainty instead of ignoring it. (iv) Reparameterise in terms of identifiable combinations ($r$, $\rho I_0$) and report those.
-
-% =============================================================
-\section{Workflow C: final size and serology}\label{sec:sero}
-
-For a single epidemic wave in a closed, homogeneously mixing population, the final attack rate $Z$ satisfies $Z=1-e^{-\Ro Z}$ (Week~1). Solving for $\Ro$:
+If an epidemic burns out in a closed population, the final attack rate $Z$ (total infected divided by population) satisfies the final-size
+equation from Week~2. Rearranging gives $\Ro$ directly:
 \[
-\Ro=g(Z)=\frac{-\ln(1-Z)}{Z}.
+Z=1-e^{-\Ro Z}\quad\Longrightarrow\quad \Ro=\frac{-\ln(1-Z)}{Z}.
 \]
-If a random sample of $n$ people after the epidemic has $x$ seropositive, then $\hat Z=x/n$. Because $g$ is increasing, a confidence interval for $Z$
-transforms directly into one for $\Ro$. Alternatively, the delta method gives
-$\widehat{\text{se}}(\hat\Ro)\approx g'(\hat Z)\sqrt{\hat Z(1-\hat Z)/n}$, with $g'(Z)=\big[Z/(1-Z)+\ln(1-Z)\big]/Z^2$.
+No time series is needed, only an estimate of $Z$, typically from a serological (antibody) survey after the epidemic.
 
 \begin{example}[Serosurvey]
-In our simulated population, 451 of 800 people sampled at the end were seropositive. So $\hat Z=0.564$, with exact binomial CI $(0.529,\,0.599)$.
-Transforming gives $\hat\Ro=1.471$ with 95\% CI $(1.423,\,1.525)$, which contains the truth. Combining with the case data, the reporting fraction is estimated as
-$114\,390/(0.564\times10^6)=0.203$, close to the true $\rho=0.2$.
+After the wave, 451 of 800 randomly sampled people test antibody-positive, so $\hat Z=0.564$ and
+\[
+\hat\Ro=\frac{-\ln(1-0.564)}{0.564}=1.47,
+\]
+close to the true 1.5. Combining with the case data: $114\,390/(0.564\times10^6)\approx0.20$, an estimate of the reporting fraction $\rho$.
 \end{example}
 
-\paragraph{Imperfect tests.} If the assay has sensitivity $Se$ and specificity $Sp$, the observed positive fraction $\hat p$ estimates
-$Se\,Z+(1-Sp)(1-Z)$. The Rogan--Gladen estimator corrects for this \citep{rogan1978}:
-\[
-\hat Z=\frac{\hat p+Sp-1}{Se+Sp-1}.
-\]
-Even small departures of $Sp$ from 1 matter greatly when true prevalence is low.
-
-\paragraph{Caveats.} Antibodies wane, so late serosurveys underestimate $Z$. Convenience samples such as blood donors, antenatal clinics or health workers
-may not represent the population. A Kenyan example is the national blood-donor serosurveillance for SARS-CoV-2 \citep{uyoga2021}, which revealed far more infection
-than case counts implied. Heterogeneous mixing means the homogeneous final-size formula gives a biased $\Ro$. And interventions during the wave break the
-constant-parameter assumption.
+\paragraph{When can we use it?} A single wave in a closed population, homogeneous mixing, no interventions during the wave, and an accurate test.
+Antibodies that wane, or a non-random sample (for example blood donors), bias $\hat Z$ and hence $\hat\Ro$.
 
 % =============================================================
-\section{Comparing the workflows}
+\section{Common pitfalls and red flags}\label{sec:pitfalls}
 
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}p{2.3cm}XXX@{}}
-\toprule
-& \textbf{A. Early growth} & \textbf{B. Full likelihood} & \textbf{C. Final size} \\
-\midrule
-Data & Early incidence & Entire incidence curve & Post-epidemic serosurvey \\
-Key assumptions & Exponential window; generation interval $w$ & Process and observation models both correct & Single closed wave; homogeneous mixing; accurate test \\
-Output & $r$, then $\Ro$ via $w$ & All parameters, forecasts, counterfactuals & $\Ro$ (and $\rho$ with case data) \\
-Timeliness & Real time & During or after the wave & After the wave only \\
-Main pitfalls & Window choice; GI assumption & Identifiability; overconfidence; misspecification & Waning, test accuracy, sampling bias \\
-Our estimate & $\Ro=1.51$ (exponential GI) & $\Ro=1.501$ $(1.498, 1.505)$ & $\Ro=1.47$ $(1.42, 1.53)$ \\
-\bottomrule
-\end{tabularx}
-\end{center}
-With correct models, all three agree. With real data they often do not, and the disagreement is diagnostic: it usually points to a violated assumption,
-such as a changing reporting fraction or heterogeneous mixing.
+\begin{description}
+  \item[Window selection.] The exponential model holds only early on. Figure~\ref{fig:early} (right) shows $\hat r$ is stable near 0.10 for windows
+        ending at days 40--60, but a window ending at day 110 gives $\hat r=0.067$, because susceptible depletion bends the curve. A window that spans an
+        intervention averages two different growth rates. Choose the window on epidemiological grounds and report it.
+  \item[Identifiability.] Early growth tells us $r=\beta-\gamma$, not $\beta$ and $\gamma$ separately: $(\beta,\gamma)=(0.3,0.2)$ and $(0.5,0.4)$
+        give the same $r$. Likewise, early reported cases $\approx\rho\,\beta I_0e^{rt}$ identify only the product $\rho I_0$. Parameters that the data
+        cannot separate must come from elsewhere, such as clinical studies.
+  \item[Overdispersion.] Poisson assumes variance $=$ mean. Real counts are clumpier; in our data the variance is about 3 times the mean. Poisson
+        confidence intervals are then too narrow. A negative binomial model, with variance $\lambda+\lambda^2/k$, gives more honest intervals.
+  \item[Delays.] Cases from the last few days are always incomplete, because reports are still arriving. Including them makes the epidemic look as if it is
+        slowing. Truncate the last few days, or use dates of symptom onset.
+\end{description}
 
-% =============================================================
-\section{Going further}\label{sec:further}
-
-\begin{beyondbox}[Time-varying reproduction numbers]
-Discretise the renewal equation: $\E[I_t]=\Rt\Lambda_t$, with $\Lambda_t=\sum_{s\ge1}w_sI_{t-s}$ the infection pressure. If $I_t\mid\Lambda_t\sim\text{Poisson}(\Rt\Lambda_t)$
-and $\Rt$ is constant over a window of $\tau$ days with a Gamma$(a,\text{scale }b)$ prior, the posterior is conjugate \citep{cori2013}:
-\[
-\Rt\mid\text{data}\sim\text{Gamma}\Big(a+\sum_{s=t-\tau+1}^{t}I_s,\ \text{scale}=\big(1/b+\textstyle\sum_{s=t-\tau+1}^{t}\Lambda_s\big)^{-1}\Big).
-\]
-This is the method in the R package \texttt{EpiEstim}, which was widely used during COVID-19. It needs only incidence and a serial-interval distribution, and
-makes no assumption about the full transmission model. Its weaknesses: it inherits reporting changes directly, and it estimates $\Rt$ by date of infection
-only if incidence is first back-shifted by the delay to reporting.
-\end{beyondbox}
-
-\begin{beyondbox}[Bayesian inference]
-Rather than fixing $\gamma$ at 0.2, place a prior on it from clinical data, e.g.\ $1/\gamma\sim\text{Gamma}$ with mean 5 days. The posterior
-$p(\theta\mid y)\propto p(y\mid\theta)p(\theta)$ then carries that external uncertainty into $\Ro$ automatically. Sampling uses MCMC
-(Metropolis--Hastings or Hamiltonian Monte Carlo in Stan). Bayesian methods also handle non-identifiability more gracefully, as the prior regularises
-ridges. The cost is that conclusions can be prior-driven in exactly the directions the data cannot inform, so always compare prior and posterior. Crash
-Unit B develops this.
-\end{beyondbox}
-
-\begin{beyondbox}[Inference for stochastic process models]
-When the process model is stochastic (Week~1), the likelihood is an intractable integral over unobserved paths. Three families of methods address this:
-\emph{particle filters} estimate the likelihood by sequential Monte Carlo, and embed it in MCMC (\emph{particle MCMC}, \citealp{andrieu2010}) or in
-\emph{iterated filtering} \citep{ionides2006}, implemented in the R package \texttt{pomp}; \emph{approximate Bayesian computation} (ABC) compares summary
-statistics of simulated and observed data; and data augmentation MCMC imputes the unobserved infection times \citep{andersson2000}. These methods include process noise, and so give
-more honest intervals than deterministic-model fits.
-\end{beyondbox}
-
-% =============================================================
-\section{Critical perspectives}\label{sec:critical}
-
-\begin{enumerate}[label=\textbf{\arabic*.}]
-  \item \textbf{The deterministic-skeleton assumption.} Most applied fits treat the epidemic as deterministic and all noise as observation error. Real
-        epidemics are stochastic, especially early on and in small populations. Errors are then autocorrelated, and intervals that ignore this are too narrow.
-  \item \textbf{Reporting is not constant.} A rising testing rate makes $\rho$ increase over time. Fitting a constant $\rho$ then attributes testing growth to
-        transmission and overestimates $r$. Test-positivity and denominator data can help.
-  \item \textbf{Parameters borrowed from elsewhere.} Generation intervals, contact matrices and IFRs are often taken from studies in other countries. Their
-        uncertainty is rarely propagated, and their transferability, for example from European to East African populations, is rarely examined.
-  \item \textbf{Reporting standards.} The EPIFORGE 2020 guidelines \citep{pollett2021} list what a forecasting or estimation study should report: data sources,
-        model structure, fixed parameters, fitting method, uncertainty and code. Many published estimates do not meet them.
-  \item \textbf{Precision versus accuracy.} The narrowest interval in this handout, for Workflow B, came from the method most reliant on the model being exactly
-        right. In applied work, robustness across methods is often more convincing than precision within one.
+\begin{keybox}[Examinable skills]
+\begin{enumerate}[label=\arabic*.]
+  \item Estimate $r$ and $T_d$ from daily cases using GLM logic.
+  \item Convert $r$ to $\Ro$ given the mean infectious (and latent) period, under SIR or SEIR.
+  \item Write down the Poisson log-likelihood for count data, and explain why $\gamma$ is fixed from external data.
+  \item Solve for $\Ro$ from a final attack rate $Z$, and state the assumptions.
 \end{enumerate}
+\end{keybox}
 
 % =============================================================
 \section{Exercises}
 \ifsolutions\else\emph{Worked solutions will be released after the tutorial.}\fi
 
-\begin{exercise}[Rates and probabilities]
-(a) With $\gamma=0.2$ day$^{-1}$, find the probability of recovering within one day, and the probability of still being infectious after 7 days.
-(b) A discrete-time model uses a daily recovery probability of 0.1. What continuous-time rate does this correspond to, and what mean infectious period?
-\end{exercise}
-\solution{(a) $1-e^{-0.2}=0.181$ and $e^{-0.2\times7}=e^{-1.4}=0.247$.
-(b) $\gamma=-\ln(0.9)=0.105$ day$^{-1}$, mean $1/\gamma=9.5$ days. Using $1/0.1=10$ days would be a slight error, which grows as the probability increases.}
-
-\begin{exercise}[Poisson GLM theory]
-For $Y_t\sim\text{Poisson}(\lambda_t)$ with $\log\lambda_t=a+rt$, $t=1,\dots,T$:
-(a) derive the score equations and the Fisher information matrix;
-(b) explain why OLS regression of $\log(y_t+1)$ on $t$ gives a biased estimate of $r$ when counts are small;
-(c) show that if $\Var Y_t=\phi\lambda_t$, the Poisson-based standard error of $\hat r$ should be multiplied by $\sqrt\phi$.
-\end{exercise}
-\solution{(a) $\ell=\sum_t[y_t(a+rt)-e^{a+rt}]+\text{const}$. So $\partial\ell/\partial a=\sum(y_t-\lambda_t)$ and $\partial\ell/\partial r=\sum t(y_t-\lambda_t)$. The information is
-$\mathcal I=\sum_t\lambda_t\begin{pmatrix}1&t\\t&t^2\end{pmatrix}$.
-(b) Adding 1 compresses small counts more than large ones: $\log(y+1)\approx\log y+1/y$. Early (small) counts are pushed up relative to later ones, which flattens the slope.
-Also $\E\log(Y+1)\ne\log\E Y$. (c) The score equations are unchanged, so $\hat r$ is still consistent. The sandwich variance is $\mathcal I^{-1}\Var(\text{score})\mathcal I^{-1}$,
-and $\Var(\text{score})=\phi\,\mathcal I$, so the variance is $\phi\,\mathcal I^{-1}$. Standard errors therefore scale by $\sqrt\phi$. In the worked example, $\sqrt{3.12}=1.77$; the NB CI was 1.65 times wider.}
-
-\begin{exercise}[From doubling time to $\Ro$]
-Early cases double every 4 days. The generation interval has mean 6 days.
+\begin{exercise}[Doubling time to $\Ro$]
+Early cases double every 4 days. The mean infectious period is 6 days.
 (a) Find $r$.
-(b) Compute $\Ro$ assuming an exponential, a fixed, and a gamma (shape 2, scale 3) generation interval.
-(c) Which assumption gives the largest $\Ro$, and why?
+(b) Estimate $\Ro$ under the SIR model.
+(c) A 2-day latent period is added. Estimate $\Ro$ under the SEIR model, exactly and with the approximation $1+r/\sigma+r/\gamma$.
+(d) Explain in words why the latent period increases the estimate.
 \end{exercise}
-\solution{(a) $r=\ln2/4=0.173$ day$^{-1}$.
-(b) Exponential: $1+0.173\times6=2.04$. Fixed: $e^{0.173\times6}=e^{1.04}=2.83$. Gamma: $(1+0.173\times3)^2=2.31$.
-(c) The fixed interval gives the largest. By Jensen's inequality, $M_w(-r)=\E e^{-r\tau}\ge e^{-rT_g}$, with equality when $\tau$ is constant, so $\Ro=1/M_w(-r)\le e^{rT_g}$.
-More variable intervals put weight on short generations, so fewer secondary cases are needed to achieve the same growth.}
+\solution{(a) $r=\ln2/4=0.173$ per day.
+(b) $\Ro=1+0.173\times6=2.04$.
+(c) Exact: $(1+0.173\times2)(1+0.173\times6)=1.347\times2.040=2.75$. Approximation: $1+0.347+1.040=2.39$.
+(d) The latent period lengthens the generation interval. To grow at the same observed speed with longer generations, each case must infect more people.}
 
-\begin{exercise}[Euler--Lotka]
-(a) Derive $1/\Ro=M_w(-r)$ from the renewal equation.
-(b) Show that the SEIR model with exponential latent and infectious periods (rates $\sigma$, $\gamma$) gives $\Ro=(1+r/\sigma)(1+r/\gamma)$.
-\emph{Hint:} the generation interval is the latent period plus a uniformly random point in the infectious period. Show that the second part, given an
-exponential infectious period, is itself Exp$(\gamma)$.
+\begin{exercise}[Reading GLM output]
+A Poisson GLM, \texttt{glm(cases \textasciitilde{} day, family = poisson)}, fitted to the first three weeks of an outbreak gives a coefficient for
+\texttt{day} of 0.115 with standard error 0.012.
+(a) Give a 95\% confidence interval for $r$ and the doubling time.
+(b) With a mean infectious period of 5 days, estimate $\Ro$ under the SIR model.
+(c) Give two reasons for not fitting \texttt{lm(log(cases) \textasciitilde{} day)} instead.
 \end{exercise}
-\solution{(a) Substitute $i(t)=Ce^{rt}$: $Ce^{rt}=\Ro\int Ce^{r(t-\tau)}w(\tau)d\tau=\Ro Ce^{rt}\int e^{-r\tau}w(\tau)d\tau$. Divide by $Ce^{rt}$.
-(b) Infectiousness is constant while infectious. The time from becoming infectious to a transmission, weighted by the infectiousness profile, has density
-proportional to $\Prob(\text{still infectious at }u)=e^{-\gamma u}$, i.e.\ Exp$(\gamma)$. So $\tau=L+U$ with $L\sim$ Exp$(\sigma)$ and $U\sim$ Exp$(\gamma)$ independent.
-Then $M_w(-r)=\frac{\sigma}{\sigma+r}\cdot\frac{\gamma}{\gamma+r}$, and $\Ro=(1+r/\sigma)(1+r/\gamma)$.}
+\solution{(a) $0.115\pm1.96\times0.012=(0.091,\,0.139)$. $T_d=\ln2/0.115=6.0$ days, with interval $(5.0,\,7.6)$ days from inverting the endpoints.
+(b) $\Ro=1+0.115\times5=1.58$.
+(c) Days with zero cases have no logarithm; the variance of counts grows with the mean, so OLS's equal-variance assumption fails (and back-transforming
+gives a biased mean).}
 
-\begin{exercise}[Full-trajectory fitting in R]
-Using the Week~5 script:
-(a) refit the SIR model with $I_0$ fixed at 10 instead of 50 and report $\hat\beta$, $\hat\rho$ and the profile CI for $\Ro$;
-(b) now estimate $I_0$ as well. Is it identifiable from days 1--40 only? From all 200 days?
-(c) replace the negative binomial with a Poisson likelihood. What happens to the width of the profile interval, and why is the Poisson interval misleading?
+\begin{exercise}[The Poisson likelihood]
+(a) Write down the Poisson log-likelihood $\ell(\beta)$ for daily counts $y_1,\dots,y_T$ with predicted means $\lambda_t(\beta)$.
+(b) On one day, $y_t=12$. Compute that day's contribution $y_t\log\lambda_t-\lambda_t$ for $\lambda_t=10$, 12 and 15. Which prediction fits best?
+(c) Why do we usually fix $\gamma$ rather than estimate it from the epidemic curve?
 \end{exercise}
-\solution{(a) With $I_0=10$: $\hat\beta=0.322$ ($\hat\Ro=1.61$), $\hat\rho=0.31$ and $\hat k=4.8$. The negative log-likelihood rises from 956.2 to 1074.6.
-With fewer initial infections the epidemic must grow faster to peak at the right time, so $\beta$ is biased upwards. $\rho$ rises to match the case counts. And $k$ falls because the
-misfit is absorbed as extra ``noise''. A large drop in $\hat k$ is a useful warning sign of misspecification.
-(b) From days 1--40: no, practically non-identifiable, with a ridge in $(I_0,\rho)$ as in Figure~\ref{fig:ident}. From 200 days: yes, the profile for $I_0$ is
-well-defined because depletion pins down the scale of infection.
-(c) The Poisson profile interval is $(1.5023,\,1.5038)$. It is about four times narrower than the NB interval $(1.498,\,1.505)$, and it \emph{excludes the truth}.
-It ignores overdispersion: at the peak the reported mean is about 2\,640, so the NB variance is $\mu(1+\mu/k)\approx133\mu$, while Poisson assumes a variance of $\mu$.}
+\solution{(a) $\ell(\beta)=\sum_t[y_t\log\lambda_t(\beta)-\lambda_t(\beta)-\log y_t!]$; the last term does not depend on $\beta$.
+(b) $12\log10-10=17.63$; $12\log12-12=17.82$; $12\log15-15=17.50$. The largest is at $\lambda_t=12$: the prediction equal to the observation fits best.
+(c) The curve mainly identifies the growth rate $r=\beta-\gamma$; many $(\beta,\gamma)$ pairs fit almost equally well. The infectious period is better
+measured directly in clinical studies.}
 
-\begin{exercise}[Serology]
-451 of 800 people are seropositive at the end of the epidemic.
-(a) Compute $\hat\Ro$ and a 95\% CI by the delta method. Compare with the transformed exact interval $(1.423, 1.525)$.
-(b) The assay has $Se=0.90$ and $Sp=0.98$. Correct $\hat Z$ with the Rogan--Gladen estimator and recompute $\hat\Ro$.
-(c) Antibodies wane with a mean duration of 2 years, and the survey is done 1 year after the epidemic. Roughly how biased is the uncorrected estimate, assuming exponential waning?
+\begin{exercise}[Final size]
+(a) A serosurvey after an outbreak finds an attack rate of 40\%. Estimate $\Ro$.
+(b) Repeat for an attack rate of 80\%.
+(c) A vaccination campaign started halfway through the outbreak. Would the final-size estimate of $\Ro$ be too high or too low? Explain.
 \end{exercise}
-\solution{(a) $\hat Z=0.5638$, so $\hat\Ro=-\ln(0.4363)/0.5638=1.471$. $g'(\hat Z)=[1.292-0.830]/0.318=1.456$, $\widehat{\text{se}}(\hat Z)=0.01753$, $\widehat{\text{se}}(\hat\Ro)=0.0255$.
-CI: $1.471\pm1.96\times0.0255=(1.421,\,1.522)$, very close to the transformed exact interval.
-(b) $\hat Z=(0.5638+0.98-1)/(0.90+0.98-1)=0.5439/0.88=0.618$, giving $\hat\Ro=-\ln(0.382)/0.618=1.557$.
-(c) Fraction still seropositive is $e^{-1/2}=0.61$, so the true $Z$ is about $0.564/0.61=0.93$ if all infections were at the epidemic's start. That is a large
-bias. In practice you would correct with a waning model, or survey promptly.}
+\solution{(a) $-\ln(0.6)/0.4=1.28$. (b) $-\ln(0.2)/0.8=2.01$.
+(c) Too low. Vaccination stopped the epidemic early, so fewer people were infected than the true $\Ro$ would produce, and the formula attributes the
+small attack rate to a small $\Ro$.}
 
 \begin{exercise}[Identifiability by hand]
-In the exponential phase of the SIR model with reporting, $\E Y_t\approx\rho\,\beta I_0\,e^{(\beta-\gamma)t}$.
-(a) Which functions of $(\beta,\gamma,I_0,\rho)$ are identifiable from early data?
-(b) Give two distinct parameter vectors that produce the same early mean curve.
-(c) Propose one additional data source that would make $\beta$ and $\gamma$ separately identifiable.
+In the early phase, expected reported cases are $\E Y_t\approx\rho\,\beta I_0\,e^{(\beta-\gamma)t}$.
+(a) Which combinations of $(\beta,\gamma,I_0,\rho)$ can early data identify?
+(b) Find a second parameter set giving the same curve as $(\beta,\gamma,I_0,\rho)=(0.3,0.2,50,0.2)$.
+(c) Name one extra source of data that would help.
 \end{exercise}
-\solution{(a) $r=\beta-\gamma$ and $\rho\beta I_0$ (the intercept).
-(b) $(\beta,\gamma,I_0,\rho)=(0.3,0.2,50,0.2)$ and $(0.3,0.2,100,0.1)$ give the same curve. So does $(0.4,0.3,37.5,0.2)$, since $0.4\times37.5\times0.2=3=0.3\times50\times0.2$.
-(c) Clinical data on the infectious period (to fix $\gamma$), household studies of the serial interval, or prevalence measurements (since the ratio of incidence to prevalence is $\beta S/N$).}
+\solution{(a) The growth rate $\beta-\gamma$ and the intercept $\rho\beta I_0$.
+(b) For example $(0.3,0.2,100,0.1)$: same $\beta-\gamma=0.1$ and $\rho\beta I_0=3$. Or $(0.4,0.3,37.5,0.2)$.
+(c) Clinical data on the infectious period (fixes $\gamma$), or a serosurvey (measures total infections, so pins down $\rho$).}
 
-\begin{exercise}[A one-step $\Rt$ estimate]
-Generation-interval weights are $w_1=0.2$, $w_2=0.5$, $w_3=0.3$. Incidence on the three previous days was $I_{t-1}=24$, $I_{t-2}=20$, $I_{t-3}=15$, and today $I_t=30$.
-(a) Compute $\Lambda_t$ and the naive estimate $\hat R_t=I_t/\Lambda_t$.
-(b) With a Gamma prior of shape 1 and scale 5, find the posterior mean and a 95\% credible interval for $\Rt$, using a window of one day.
-(c) Why would you use a longer window in practice?
+\begin{exercise}[Window and delays]
+An analyst refits the growth model with different windows and finds $\hat r=0.114$ (days 1--20), $0.101$ (days 1--40), $0.102$ (days 1--60) and $0.067$
+(days 1--110).
+(a) Which estimate would you report, and why?
+(b) Why is the day 1--110 estimate lower?
+(c) In a live outbreak, the last 3 days of data show a sharp drop in cases. Give one explanation that is not a real slowdown.
 \end{exercise}
-\solution{(a) $\Lambda_t=0.2(24)+0.5(20)+0.3(15)=19.3$, so $\hat R_t=30/19.3=1.55$.
-(b) The posterior is Gamma with shape $1+30=31$ and rate $1/5+19.3=19.5$. Its mean is $31/19.5=1.59$, and the 95\% interval is \texttt{qgamma(c(.025,.975), 31, rate = 19.5)}, giving $(1.08,\,2.20)$.
-(c) One day of data gives a very wide interval and is sensitive to daily reporting noise. A window of about 7 days trades responsiveness for precision \citep{cori2013}.}
+\solution{(a) The 1--40 or 1--60 estimate: stable, precise, and still in the exponential phase. Days 1--20 is noisier (few cases).
+(b) Susceptible depletion bends the curve after the early phase, so a single exponential underestimates the early growth.
+(c) Reporting delays: recent cases have not all been reported yet.}
 
 % =============================================================
 \section{Seminar discussion questions}
 \begin{enumerate}[label=\textbf{D\arabic*.}]
-  \item Two groups estimate $\Ro$ for the same outbreak at 2.2 and 5.7. List every modelling choice that could explain the difference. How would you decide which to use for planning?
-  \item ``The confidence interval for $\Ro$ is $(1.498, 1.505)$.'' Write a paragraph for a ministry of health explaining what this interval does and does not mean.
-  \item Kenya's COVID-19 testing capacity changed greatly during 2020. How would you change the observation model to account for this? What extra data would you request?
-  \item Should natural-history parameters be fixed from the literature, given priors, or estimated from the epidemic curve? Argue for one approach in a specific setting.
-  \item Serosurveys of blood donors are convenient but non-random. Discuss the direction of the likely biases and how you might correct them.
-  \item Is a stochastic model with wide intervals more useful to decision-makers than a deterministic model with narrow ones? When might the answer be no?
+  \item Two groups estimate $\Ro$ for the same outbreak at 2.2 and 5.7. What modelling choices could explain the difference?
+  \item Kenya's COVID-19 testing capacity changed greatly during 2020. How would a rising reporting fraction affect an estimate of $r$ from case counts?
+  \item The three methods gave $\Ro\approx1.5$, $1.50$ and $1.47$ here. With real data they often disagree. What would a disagreement tell you?
 \end{enumerate}
 
 % =============================================================
 \section{Reading and resources}
 
-\paragraph{Required.} \citet{wallinga2007} (generation intervals and $\Ro$); \citet{king2015} (avoidable errors in outbreak model fitting).
+\paragraph{Core.} \citet{vynnycky2010}: the sections on estimating $\Ro$ from growth rates and from final size.
+\paragraph{Optional.} \citet{wallinga2007} on generation intervals and $\Ro$; \citet{king2015} on common errors when fitting outbreak models.
+\paragraph{Practice.} Run \texttt{R/week05\_parameter\_estimation/week05\_estimation\_demo.R}, and try the interactive module
+\texttt{docs/parameter\_estimation\_app.html}.
 
-\paragraph{Recommended.} \citet{chowell2017}: a practical primer on fitting, uncertainty and identifiability. \citet{cori2013}: real-time $\Rt$.
-\citet{bjornstad2018}: epidemic models and data analysis in R. \citet{pawitan2001}: likelihood theory, including profile likelihood. \citet{bolker2008}:
-maximum likelihood in R for nonlinear models.
-
-\paragraph{Lab.} Run \texttt{R/week05\_parameter\_estimation/week05\_estimation\_demo.R}, then work through Exercises 5 and 8. The interactive module
-\texttt{docs/parameter\_estimation\_app.html} has a fitting simulator and a self-assessment quiz.
-
-\paragraph{Assignment.} One page: estimate $r$ and $\Ro$ (with CIs) from \texttt{data/week5\_synthetic\_outbreak.csv} under two generation-interval assumptions.
-Include a window-sensitivity plot and interpret the difference.
-
-% =============================================================
-\begin{thebibliography}{99}\small
-\bibitem[Andersson and Britton(2000)]{andersson2000} Andersson H, Britton T (2000). \emph{Stochastic Epidemic Models and Their Statistical Analysis}. Lecture Notes in Statistics 151, Springer.
-\bibitem[Andrieu et al.(2010)]{andrieu2010} Andrieu C, Doucet A, Holenstein R (2010). Particle Markov chain Monte Carlo methods. \emph{Journal of the Royal Statistical Society B} 72:269--342.
-\bibitem[Bj{\o}rnstad(2018)]{bjornstad2018} Bj{\o}rnstad ON (2018). \emph{Epidemics: Models and Data using R}. Springer.
-\bibitem[Bolker(2008)]{bolker2008} Bolker BM (2008). \emph{Ecological Models and Data in R}. Princeton University Press.
-\bibitem[Chowell(2017)]{chowell2017} Chowell G (2017). Fitting dynamic models to epidemic outbreaks with quantified uncertainty: a primer for parameter uncertainty, identifiability, and forecasts. \emph{Infectious Disease Modelling} 2:379--398.
-\bibitem[Cori et al.(2013)]{cori2013} Cori A, Ferguson NM, Fraser C, Cauchemez S (2013). A new framework and software to estimate time-varying reproduction numbers during epidemics. \emph{American Journal of Epidemiology} 178:1505--1512.
-\bibitem[Ionides et al.(2006)]{ionides2006} Ionides EL, Bret{\'o} C, King AA (2006). Inference for nonlinear dynamical systems. \emph{PNAS} 103:18438--18443.
+\begin{thebibliography}{9}\small
 \bibitem[King et al.(2015)]{king2015} King AA, Domenech de Cell{\`e}s M, Magpantay FMG, Rohani P (2015). Avoidable errors in the modelling of outbreaks of emerging pathogens, with special reference to Ebola. \emph{Proceedings of the Royal Society B} 282:20150347.
-\bibitem[Li et al.(2020)]{li2020} Li Q, Guan X, Wu P, et al. (2020). Early transmission dynamics in Wuhan, China, of novel coronavirus-infected pneumonia. \emph{New England Journal of Medicine} 382:1199--1207.
-\bibitem[Mossong et al.(2008)]{mossong2008} Mossong J, Hens N, Jit M, et al. (2008). Social contacts and mixing patterns relevant to the spread of infectious diseases. \emph{PLoS Medicine} 5:e74.
-\bibitem[Pawitan(2001)]{pawitan2001} Pawitan Y (2001). \emph{In All Likelihood: Statistical Modelling and Inference Using Likelihood}. Oxford University Press.
-\bibitem[Pollett et al.(2021)]{pollett2021} Pollett S, Johansson MA, Reich NG, et al. (2021). Recommended reporting items for epidemic forecasting and prediction research: the EPIFORGE 2020 guidelines. \emph{PLoS Medicine} 18:e1003793.
-\bibitem[Raue et al.(2009)]{raue2009} Raue A, Kreutz C, Maiwald T, et al. (2009). Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood. \emph{Bioinformatics} 25:1923--1929.
-\bibitem[Rogan and Gladen(1978)]{rogan1978} Rogan WJ, Gladen B (1978). Estimating prevalence from the results of a screening test. \emph{American Journal of Epidemiology} 107:71--76.
-\bibitem[Sanche et al.(2020)]{sanche2020} Sanche S, Lin YT, Xu C, et al. (2020). High contagiousness and rapid spread of severe acute respiratory syndrome coronavirus 2. \emph{Emerging Infectious Diseases} 26:1470--1477.
-\bibitem[Uyoga et al.(2021)]{uyoga2021} Uyoga S, Adetifa IMO, Karanja HK, et al. (2021). Seroprevalence of anti-SARS-CoV-2 IgG antibodies in Kenyan blood donors. \emph{Science} 371:79--82.
+\bibitem[Vynnycky and White(2010)]{vynnycky2010} Vynnycky E, White RG (2010). \emph{An Introduction to Infectious Disease Modelling}. Oxford University Press.
 \bibitem[Wallinga and Lipsitch(2007)]{wallinga2007} Wallinga J, Lipsitch M (2007). How generation intervals shape the relationship between growth rates and reproductive numbers. \emph{Proceedings of the Royal Society B} 274:599--604.
 \end{thebibliography}
 
