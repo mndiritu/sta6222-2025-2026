@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STA 6222: Notation Glossary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+        th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
+        td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: top; }
+        td:first-child { white-space: nowrap; color: #0f172a; font-weight: 600; }
+        td:nth-child(2) { white-space: nowrap; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center h-16 gap-4">
+                <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium pr-4 border-r border-slate-700">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Portal
+                </a>
+                <div class="font-bold text-xl tracking-tight text-blue-400">STA 6222</div>
+                <div class="text-slate-400 text-sm hidden sm:block">Notation Glossary</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-xl shadow-sm border border-slate-200">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Notation Glossary</h1>
+            <p class="text-slate-500 mb-6">Every symbol used in the course, how to say it, what it means, and the week it first appears. Covers Weeks 1–5; later weeks will be added as their study guides are written.</p>
+
+            <label for="filter" class="sr-only">Filter symbols</label>
+            <input id="filter" type="search" placeholder="Filter, e.g. extinction, sigma, growth…" class="w-full mb-6 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-400">
+
+            <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-8">
+                <h2 class="font-bold text-amber-800 mb-2">Same letter, different meaning</h2>
+                <ul class="text-amber-900 text-sm space-y-1">
+                    <li><strong>$r$</strong>: the proportion removed, $R/N$ (Week 2), or the early growth rate (Weeks 3 and 5). Context decides; growth rate is the more common use.</li>
+                    <li><strong>$k$</strong>: the number of Erlang latent stages (Week 3) or the negative binomial dispersion parameter (Week 4).</li>
+                    <li><strong>$\tau$</strong>: the Gillespie waiting time (Week 1) or rescaled time $\gamma t$ (Week 2).</li>
+                    <li><strong>$\lambda$</strong>: the force of infection $\beta i$ (Week 2) or the expected count in a Poisson model, $\lambda_t$ (Week 5).</li>
+                    <li><strong>$z$, $Z$, $Z_n$</strong>: lower-case $z$ and capital $Z$ (Week 5) are the final size; $Z_n$ (Week 4) is the size of generation $n$.</li>
+                    <li><strong>$R(t)$, $R_0$, $R_t$</strong>: a compartment (people), the basic reproduction number, and the effective reproduction number. Three different things.</li>
+                </ul>
+            </div>
+
+            <div id="glossary">
+                <h2 class="text-xl font-bold text-sky-700 mt-2 mb-3">Week 1: Introduction <a href="week01_intro_module.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$R_0$</td><td>“R nought”</td><td>Basic reproduction number: mean secondary cases per case in a fully susceptible population</td></tr>
+                    <tr><td>$I_0$</td><td>“I nought”</td><td>Number (or proportion) infectious at time 0</td></tr>
+                    <tr><td>$e^{rt}$</td><td>“e to the r t”</td><td>Exponential growth at rate $r$</td></tr>
+                    <tr><td>$\tau$</td><td>“tau”</td><td>Gillespie algorithm: waiting time to the next event, $\tau \sim \text{Exp}(a_1 + a_2)$</td></tr>
+                    <tr><td>$a_1, a_2$</td><td>“a one, a two”</td><td>Gillespie event rates (propensities), e.g. infection and recovery</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-emerald-700 mb-3">Week 2: SIR <a href="week02_sir_module.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$S(t), I(t), R(t)$</td><td>“S of t” …</td><td>Susceptible, infectious and removed (recovered, isolated or dead) at time $t$</td></tr>
+                    <tr><td>$N$</td><td>“N”</td><td>Total population, $N = S + I + R$ (constant in a closed population)</td></tr>
+                    <tr><td>$s, i, r$</td><td>“small s” …</td><td>Proportions $S/N$, $I/N$, $R/N$; $s + i + r = 1$</td></tr>
+                    <tr><td>$dS/dt$</td><td>“d S by d t”</td><td>Rate of change of $S$ (people per day)</td></tr>
+                    <tr><td>$\beta$</td><td>“beta”</td><td>Transmission rate: infections caused per infectious person per day in a fully susceptible population</td></tr>
+                    <tr><td>$c$, $p$</td><td>“c”, “p”</td><td>Contacts per day and transmission probability per contact; $\beta = cp$</td></tr>
+                    <tr><td>$\gamma$</td><td>“gamma”</td><td>Recovery (removal) rate per day</td></tr>
+                    <tr><td>$D = 1/\gamma$</td><td>“D”</td><td>Mean infectious period</td></tr>
+                    <tr><td>$R_0 = \beta/\gamma$</td><td>“R nought”</td><td>Basic reproduction number for SIR</td></tr>
+                    <tr><td>$R_t$ or $R_e(t)$</td><td>“R t”, “R e”</td><td>Effective reproduction number, $R_0\,s(t)$; the epidemic peaks when it equals 1</td></tr>
+                    <tr><td>$\lambda = \beta i$</td><td>“lambda”</td><td>Force of infection: rate at which one susceptible becomes infected</td></tr>
+                    <tr><td>$z$</td><td>“z”</td><td>Final size: proportion ever infected, solving $1 - z = e^{-R_0 z}$</td></tr>
+                    <tr><td>$1 - 1/R_0$</td><td>“one minus one over R nought”</td><td>Herd immunity threshold (HIT)</td></tr>
+                    <tr><td>$\tau = \gamma t$</td><td>“tau”</td><td>Time measured in mean infectious periods</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-orange-700 mb-3">Week 3: SEIR <a href="week03_seir_module.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$E(t)$</td><td>“E of t”</td><td>Exposed: infected but not yet infectious (latent stage)</td></tr>
+                    <tr><td>$\sigma$</td><td>“sigma”</td><td>Rate of becoming infectious (leaving $E$)</td></tr>
+                    <tr><td>$L = 1/\sigma$</td><td>“L”</td><td>Mean latent period</td></tr>
+                    <tr><td>$r$</td><td>“r”</td><td>Early growth rate, from $(r + \sigma)(r + \gamma) = \sigma\beta$</td></tr>
+                    <tr><td>$\ln 2 / r$</td><td>“log two over r”</td><td>Doubling time</td></tr>
+                    <tr><td>$\mu$</td><td>“mu”</td><td>Background death rate; with deaths, $R_0 = \frac{\sigma}{\sigma + \mu}\cdot\frac{\beta}{\gamma + \mu}$</td></tr>
+                    <tr><td>$k$ (stages)</td><td>“k”</td><td>Number of Erlang latent stages, each left at rate $k\sigma$; latent-period CV $= 1/\sqrt{k}$</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-violet-700 mb-3">Week 4: Branching processes <a href="week04_branching_module.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$Z_n$</td><td>“Z n”</td><td>Number of cases in generation $n$; $Z_0$ is the number of initial cases</td></tr>
+                    <tr><td>$X$</td><td>“X”</td><td>Offspring count: secondary cases caused by one case</td></tr>
+                    <tr><td>$\mathbb{E}[X] = R_0$</td><td>“expected X”</td><td>Mean offspring number; $\mathbb{E}[Z_n] = R_0^{\,n}$</td></tr>
+                    <tr><td>$\operatorname{Var}(X)$</td><td>“variance of X”</td><td>Spread of the offspring distribution</td></tr>
+                    <tr><td>$G(s)$</td><td>“G of s”</td><td>Probability generating function, $\mathbb{E}[s^X]$</td></tr>
+                    <tr><td>$G'(1)$</td><td>“G prime of one”</td><td>Derivative of $G$ at 1, equal to $R_0$</td></tr>
+                    <tr><td>$q$</td><td>“q”</td><td>Extinction probability: smallest non-negative root of $q = G(q)$</td></tr>
+                    <tr><td>$q_n$</td><td>“q n”</td><td>Probability of extinction by generation $n$; $q_n = G(q_{n-1})$, $q_0 = 0$</td></tr>
+                    <tr><td>$k$ (dispersion)</td><td>“k”</td><td>Negative binomial dispersion: small $k$ means superspreading, $k \to \infty$ gives the Poisson</td></tr>
+                    <tr><td>$m$</td><td>“m”</td><td>Number of independent introductions; $P(\text{major outbreak}) = 1 - q^m$</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-blue-700 mb-3">Week 5: Parameter estimation <a href="parameter_estimation_app.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$T_d = \ln 2 / r$</td><td>“T d”</td><td>Doubling time</td></tr>
+                    <tr><td>$\lambda_t$</td><td>“lambda t”</td><td>Expected number of cases on day $t$ in a Poisson model</td></tr>
+                    <tr><td>$\log \lambda_t = a + rt$</td><td>“log lambda t equals a plus r t”</td><td>Poisson GLM for early growth: the slope estimates $r$</td></tr>
+                    <tr><td>$\hat{r}$</td><td>“r hat”</td><td>An estimate of $r$ (a hat always marks an estimate)</td></tr>
+                    <tr><td>$R_0 = 1 + r/\gamma$</td><td>“R nought equals one plus r over gamma”</td><td>Converting growth rate to $R_0$ under SIR; SEIR: $(1 + r/\sigma)(1 + r/\gamma)$</td></tr>
+                    <tr><td>$w(t)$</td><td>“w of t”</td><td>Generation interval distribution, used in $1/R_0 = \int_0^\infty e^{-rt} w(t)\,dt$ (Euler–Lotka)</td></tr>
+                    <tr><td>$\rho$</td><td>“rho”</td><td>Reporting fraction: proportion of infections that appear in the data</td></tr>
+                    <tr><td>$\theta$</td><td>“theta”</td><td>Vector of unknown model parameters to be estimated</td></tr>
+                    <tr><td>$\ell(\theta)$</td><td>“log-likelihood of theta”</td><td>Log-likelihood: how well parameters $\theta$ explain the data</td></tr>
+                    <tr><td>$Z$</td><td>“Z”</td><td>Final size (attack rate); $R_0 = -\ln(1 - Z)/Z$</td></tr>
+                </table>
+            </div>
+            <p id="no-match" class="hidden text-slate-500 italic">No symbols match that filter.</p>
+        </div>
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+        <p>MSc Statistics (Medical Statistics Option) | 2025/2026</p>
+    </footer>
+
+    <script>
+        // Row text is captured before MathJax typesets, so TeX names such as \sigma stay searchable
+        const rows = [...document.querySelectorAll('#glossary tr')].filter(r => r.querySelector('td'));
+        rows.forEach(r => r.dataset.text = r.textContent.toLowerCase());
+        document.getElementById('filter').addEventListener('input', e => {
+            const q = e.target.value.trim().toLowerCase();
+            let shown = 0;
+            rows.forEach(r => { const on = !q || r.dataset.text.includes(q); r.hidden = !on; shown += on; });
+            document.querySelectorAll('#glossary table').forEach(t => {
+                const any = [...t.querySelectorAll('tr')].some(r => r.querySelector('td') && !r.hidden);
+                t.hidden = !any; t.previousElementSibling.hidden = !any;
+            });
+            document.getElementById('no-match').classList.toggle('hidden', shown > 0);
+        });
+        lucide.createIcons();
+    </script>
+</body>
+</html>

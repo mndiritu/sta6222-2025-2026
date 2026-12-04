@@ -90,6 +90,21 @@
                         <a href="Lecture_04_Branching_Processes.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
                     </div>
 
+                    <div class="bg-violet-50 border border-violet-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-violet-800 mb-2">New symbols this week</h4>
+                        <table style="margin-bottom:0.5rem">
+                            <tr><th>Symbol</th><th>Say it</th><th>What it represents</th></tr>
+                            <tr><td><strong>$Z_n$</strong></td><td>“Z n”</td><td>Number of cases in generation $n$; $Z_0$ = initial cases</td></tr>
+                            <tr><td><strong>$X$</strong></td><td>“X”</td><td>Offspring count: secondary cases caused by one case; $R_0 = \mathbb{E}[X]$</td></tr>
+                            <tr><td><strong>$G(s)$</strong></td><td>“G of s”</td><td>Probability generating function $\mathbb{E}[s^X]$; $G'(1)$ (“G prime of one”) $= R_0$</td></tr>
+                            <tr><td><strong>$q$</strong></td><td>“q”</td><td>Extinction probability: smallest root of $q = G(q)$</td></tr>
+                            <tr><td><strong>$q_n$</strong></td><td>“q n”</td><td>Probability of extinction by generation $n$</td></tr>
+                            <tr><td><strong>$k$</strong></td><td>“k”</td><td>Dispersion parameter: small $k$ = superspreading. Not the Erlang $k$ of Week 3!</td></tr>
+                            <tr><td><strong>$m$</strong></td><td>“m”</td><td>Number of independent introductions</td></tr>
+                        </table>
+                        <p class="text-sm text-violet-700 m-0">Symbols from earlier weeks ($R_0$, $S$, $I$, $R$, …) are in the <a href="glossary.html" class="underline">notation glossary</a>.</p>
+                    </div>
+
                     <h2>1. Why Deterministic Models Struggle at the Start</h2>
                     <p>The SIR and SEIR equations describe <em>averages</em>. That is fine when thousands are infected, but an epidemic begins with one or a few cases, and then <strong>chance dominates</strong>.</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
