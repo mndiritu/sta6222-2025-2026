@@ -90,6 +90,35 @@
                         <a href="Lecture_03_SEIR_Models.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
                     </div>
 
+                    <h2 style="margin-top:0">Reading the SEIR Model: Symbols &amp; Pronunciation</h2>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-4 text-sm font-mono">
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#16697a">S</span>
+                        <span class="text-slate-500">— $\beta SI$ →</span>
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#ffa351">E</span>
+                        <span class="text-slate-500">— $\sigma E$ →</span>
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#e63946">I</span>
+                        <span class="text-slate-500">— $\gamma I$ →</span>
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#06a77d">R</span>
+                    </div>
+                    <table>
+                        <tr><th>Symbol</th><th>Say it</th><th>What it represents</th></tr>
+                        <tr><td><strong style="color:#16697a">$S(t)$</strong></td><td>“S of t”</td><td>Susceptible: can still be infected, at time $t$</td></tr>
+                        <tr><td><strong style="color:#e8892f">$E(t)$</strong></td><td>“E of t”</td><td>Exposed: infected but not yet infectious (latent stage)</td></tr>
+                        <tr><td><strong style="color:#e63946">$I(t)$</strong></td><td>“I of t”</td><td>Infectious: infected and able to transmit</td></tr>
+                        <tr><td><strong style="color:#06a77d">$R(t)$</strong></td><td>“R of t”</td><td>Recovered / removed: immune, isolated or dead</td></tr>
+                        <tr><td><strong>$S + E + I + R = 1$</strong></td><td>“S plus E plus I plus R equals one”</td><td>Here $S, E, I, R$ are proportions of a closed population (multiply by $N$ for numbers)</td></tr>
+                        <tr><td><strong>$\beta$</strong></td><td>“beta”</td><td>Transmission rate: new infections per infectious person per day when everyone is susceptible</td></tr>
+                        <tr><td><strong style="color:#e8892f">$\sigma$</strong></td><td>“sigma”</td><td>Rate of becoming infectious; $1/\sigma$ = mean latent period</td></tr>
+                        <tr><td><strong>$\gamma$</strong></td><td>“gamma”</td><td>Recovery rate; $1/\gamma$ = mean infectious period</td></tr>
+                        <tr><td><strong>$R_0 = \beta/\gamma$</strong></td><td>“R nought”</td><td>Basic reproduction number: unchanged by the latent period (no deaths)</td></tr>
+                        <tr><td><strong>$r$</strong></td><td>“r” (growth rate)</td><td>Early epidemic growth rate: $(r + \sigma)(r + \gamma) = \sigma\beta$; doubling time = $\ln 2 / r$</td></tr>
+                    </table>
+                    <p class="text-sm">Say: “dE by dt equals beta S I minus sigma E”.</p>
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-amber-800 mb-1">Watch out</h4>
+                        <p class="text-amber-800 text-sm m-0">Latent period (infection → infectious) is not the incubation period (infection → symptoms). $\sigma$ (“sigma”) is a rate, not the proportion $s$. Same growth rate $r$ ⇒ larger $R_0$ under SEIR than SIR.</p>
+                    </div>
+
                     <h2>1. Why an Exposed Compartment?</h2>
                     <p>Most pathogens need time to replicate before a person can transmit. The SIR model ignores this; the SEIR model adds a class $E$ of people who are <strong>infected but not yet infectious</strong>.</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
