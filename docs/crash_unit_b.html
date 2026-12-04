@@ -118,6 +118,36 @@
             <strong>How to use this guide:</strong> Use it in three passes. First, understand the symbols. Second, read equations as "flows" (movement from X to Y). Third, practice applying them to Kenyan contexts.
         </div>
 
+        <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 15px 20px; margin-bottom: 20px;">
+            <h3 style="color: #92400e; margin-top: 0;">New symbols this week</h3>
+            <table style="background: white; margin: 10px 0;">
+                <tr><th>Symbol</th><th>Say it</th><th>What it represents</th></tr>
+                <tr><td colspan="3" style="background: #fef3c7; font-weight: 600; color: #92400e;">Week 11: patches, networks, co-infection</td></tr>
+                <tr><td>\( m \)</td><td>“m”</td><td>Number of patches (counties, wards). Not the introductions of Week 4 or mosquito density of Week 9–10</td></tr>
+                <tr><td>\( S_i, I_i, N_i \)</td><td>“S sub i” …</td><td>Compartments and population in patch \( i \)</td></tr>
+                <tr><td>\( \beta_{ij} \)</td><td>“beta i j”</td><td>Coupling: transmission to patch \( i \) from infectious people in patch \( j \)</td></tr>
+                <tr><td>\( \lambda_i = \sum_j \beta_{ij} I_j/N_j \)</td><td>“lambda i”</td><td>Force of infection in patch \( i \)</td></tr>
+                <tr><td>\( k \)</td><td>“k”</td><td>Degree: number of contacts a person has. Not the dispersion \( k \) used in Week 13</td></tr>
+                <tr><td>\( E[k], E[k^2] \)</td><td>“E of k”, “E of k squared”</td><td>Mean degree and second moment of the degree distribution</td></tr>
+                <tr><td>\( R_n \)</td><td>“R n”</td><td>Network reproduction number, \( \propto (E[k^2] - E[k])/E[k] \)</td></tr>
+                <tr><td>\( I_A, I_B, I_{AB} \)</td><td>“I A, I B, I A B”</td><td>Infected with A only, B only, and both</td></tr>
+                <tr><td>\( \theta \)</td><td>“theta”</td><td>Interaction multiplier: how much infection A changes susceptibility to B. In Week 13, \( \theta \) means the parameter vector instead</td></tr>
+                <tr><td colspan="3" style="background: #fef3c7; font-weight: 600; color: #92400e;">Week 12: policy</td></tr>
+                <tr><td colspan="3">No new symbols: coverage \( p \), efficacy \( e \) and \( R_0(1 - pe) &lt; 1 \) are from Week 7.</td></tr>
+                <tr><td colspan="3" style="background: #fef3c7; font-weight: 600; color: #92400e;">Week 13: statistical inference</td></tr>
+                <tr><td>\( Y_t, y_t \)</td><td>“Y sub t”</td><td>Observed (reported) cases at time \( t \), not true incidence</td></tr>
+                <tr><td>\( \lambda_t(\theta) \)</td><td>“lambda t of theta”</td><td>Model-predicted mean cases at time \( t \) for parameters \( \theta \)</td></tr>
+                <tr><td>\( L(\theta), \ell(\theta) \)</td><td>“L of theta”, “l of theta”</td><td>Likelihood and log-likelihood, \( \ell = \log L \)</td></tr>
+                <tr><td>\( \operatorname{Var}(Y) = \mu + \mu^2/k \)</td><td>“variance of Y”</td><td>Negative binomial variance: mean \( \mu \), dispersion \( k \)</td></tr>
+                <tr><td>\( p(\theta) \)</td><td>“p of theta”</td><td>Prior distribution: beliefs before data</td></tr>
+                <tr><td>\( p(\theta \mid \text{data}) \)</td><td>“p of theta given data”</td><td>Posterior distribution, \( \propto L(\text{data} \mid \theta)\,p(\theta) \)</td></tr>
+                <tr><td>\( \theta' \)</td><td>“theta prime”</td><td>Candidate parameter value proposed in MCMC</td></tr>
+                <tr><td>\( q(\theta' \mid \theta) \)</td><td>“q of theta prime given theta”</td><td>Proposal distribution. Not the extinction probability \( q \)</td></tr>
+                <tr><td>\( \alpha \)</td><td>“alpha”</td><td>Metropolis–Hastings acceptance probability</td></tr>
+            </table>
+            <p style="margin-bottom: 0; color: #92400e;">The full table below also lists the general symbols; earlier weeks are in the <a href="glossary.html">notation glossary</a>.</p>
+        </div>
+
         <h3>1. Notation & Mathematical Survival Kit</h3>
         <p>Before modeling, you must fluently speak the language of the unit.</p>
         <table>
