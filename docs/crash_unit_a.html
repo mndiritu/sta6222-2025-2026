@@ -523,6 +523,7 @@
             $$\lambda_h = a b \frac{I_v}{N_h}$$
             <p><strong>2. Force on Mosquitoes (\(\lambda_v\)):</strong> Rate a mosquito gets infected. Depends on biting rate and infected humans.</p>
             $$\lambda_v = a c \frac{I_h}{N_h}$$
+            <p>Here \(b\) is the probability that a bite by an infectious mosquito infects a human, and \(c\) is the probability that a mosquito biting an infectious human becomes infected.</p>
         </div>
 
         <h3>2.2 Step 2: Building the Model Progressively</h3>
@@ -545,6 +546,7 @@
         <div style="background: #f4f4f4; padding: 15px; border-radius: 6px; text-align: center;">
             $$R_0 \propto \frac{m a^2}{\gamma_h \mu_v} e^{-\mu_v n}$$
         </div>
+        <p><strong>Two conventions.</strong> In full, the classical Ross–Macdonald number is \(R_0 = \dfrac{m a^2 b c\, e^{-\mu_v n}}{\gamma_h \mu_v}\): human cases per human case over the whole human \(\to\) mosquito \(\to\) human cycle. The next-generation method counts each host-to-host step as one generation and gives its <em>square root</em>, \(R_0 = \sqrt{m a^2 b c\, e^{-\mu_v n}/(\gamma_h \mu_v)}\). Both cross 1 at the same point, but interventions scale differently: halving \(a\) divides the classical value by 4 and the square-root value by 2. Always state which one you use.</p>
         
         <div class="derivation-box">
             <h4>Derivation Sketch (Why is \(a\) squared?)</h4>
@@ -718,7 +720,7 @@
     <!-- Q5 -->
     <div class="quiz-card" id="q5">
         <h3>5. Combined Intervention Effect</h3>
-        <p>If ITNs reduce biting (\(a\)) by 30% and IRS increases mosquito mortality (\(\mu_v\)) by 50%, roughly how much is \(R_0\) reduced? (Hint: See Q6 in Problem Set)</p>
+        <p>If ITNs reduce biting (\(a\)) by 30% and IRS increases mosquito mortality (\(\mu_v\)) by 50%, roughly how much is \(R_0\) reduced? Use the next-generation (square-root) \(R_0\) and ignore the change in survival through the EIP. (Hint: See Q6 in Problem Set)</p>
         <div class="options">
             <label><input type="radio" name="q5" value="incorrect"> ~15% reduction</label>
             <label><input type="radio" name="q5" value="correct"> ~43% reduction</label>
@@ -727,10 +729,11 @@
         <button class="btn-check" onclick="checkAnswer('q5', 'correct')">Check Answer</button>
         <div class="feedback">
             <strong>Explanation:</strong> 
-            1. ITNs: \(a \to 0.7a\). Since \(R_0 \propto a\) (linear approx for this Q, or squared in full model, but the problem set solution treated it as linear reduction to \(R_0\)), factor is 0.7.
-            2. IRS: \(\mu_v \to 1.5\mu_v\). Since \(R_0 \propto \frac{1}{\sqrt{\mu_v}}\), factor is \(1/\sqrt{1.5} \approx 0.816\).
-            3. Combined: \(0.7 \times 0.816 \approx 0.57\).
-            This is a 43% reduction (1 - 0.57).
+            The square-root form gives \(R_0 \propto a/\sqrt{\mu_v}\) (with \(e^{-\mu_v n}\) held fixed).
+            1. ITNs: \(a \to 0.7a\), factor \(0.7\).
+            2. IRS: \(\mu_v \to 1.5\mu_v\), factor \(1/\sqrt{1.5} \approx 0.816\).
+            3. Combined: \(0.7 \times 0.816 \approx 0.57\), a 43% reduction.
+            With the classical (unsquare-rooted) Ross–Macdonald \(R_0\) the factors are squared: \(0.49 \times 0.667 \approx 0.33\), a 67% reduction. Including the EIP survival term \(e^{-\mu_v n}\) makes IRS more effective still.
         </div>
     </div>
 

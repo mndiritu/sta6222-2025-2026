@@ -16,7 +16,7 @@
         th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
         td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; vertical-align: top; }
         td:first-child { white-space: nowrap; color: #0f172a; font-weight: 600; }
-        td:nth-child(2) { white-space: nowrap; }
+        #glossary td:nth-child(2) { white-space: nowrap; }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -36,21 +36,31 @@
     <main class="flex-grow p-4 md:p-8">
         <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-xl shadow-sm border border-slate-200">
             <h1 class="text-3xl font-bold text-slate-900 mb-2">Notation Glossary</h1>
-            <p class="text-slate-500 mb-6">Every symbol used in the course, how to say it, what it means, and the week it first appears. Covers Weeks 1–5; later weeks will be added as their study guides are written.</p>
+            <p class="text-slate-500 mb-6">Every symbol used in the course, how to say it, what it means, and the week it first appears. Covers Weeks 1–13. Later weeks list only symbols that are new or take a new meaning.</p>
 
             <label for="filter" class="sr-only">Filter symbols</label>
             <input id="filter" type="search" placeholder="Filter, e.g. extinction, sigma, growth…" class="w-full mb-6 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-400">
 
             <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-8">
                 <h2 class="font-bold text-amber-800 mb-2">Same letter, different meaning</h2>
-                <ul class="text-amber-900 text-sm space-y-1">
-                    <li><strong>$r$</strong>: the proportion removed, $R/N$ (Week 2), or the early growth rate (Weeks 3 and 5). Context decides; growth rate is the more common use.</li>
-                    <li><strong>$k$</strong>: the number of Erlang latent stages (Week 3) or the negative binomial dispersion parameter (Week 4).</li>
-                    <li><strong>$\tau$</strong>: the Gillespie waiting time (Week 1) or rescaled time $\gamma t$ (Week 2).</li>
-                    <li><strong>$\lambda$</strong>: the force of infection $\beta i$ (Week 2) or the expected count in a Poisson model, $\lambda_t$ (Week 5).</li>
-                    <li><strong>$z$, $Z$, $Z_n$</strong>: lower-case $z$ and capital $Z$ (Week 5) are the final size; $Z_n$ (Week 4) is the size of generation $n$.</li>
-                    <li><strong>$R(t)$, $R_0$, $R_t$</strong>: a compartment (people), the basic reproduction number, and the effective reproduction number. Three different things.</li>
-                </ul>
+                <p class="text-amber-900 text-sm mb-3">Many letters are reused across the course. Always check which week (and which model) a symbol comes from.</p>
+                <table class="text-amber-900">
+                    <tr><th>Symbol</th><th>Meanings (week)</th></tr>
+                    <tr><td>$k$</td><td>Erlang latent stages (3); negative binomial dispersion (4, 11–13); worm fecundity (6); number of contacts, or degree, in a network (11–13)</td></tr>
+                    <tr><td>$\lambda$, $\Lambda$</td><td>$\lambda$: force of infection (2, 9–13); Poisson mean $\lambda_t$ (5, 11–13); larval uptake rate (6). $\Lambda$: environmental stage of worms (6); recruitment (births) rate (8)</td></tr>
+                    <tr><td>$\mu$</td><td>background death rate (3, 7, 8); worm mortality (6); mosquito mortality $\mu_v$ (9–10); negative binomial mean (11–13)</td></tr>
+                    <tr><td>$\alpha$</td><td>HIV excess mortality (8); seasonal amplitude of biting (9–10); Metropolis–Hastings acceptance probability (11–13)</td></tr>
+                    <tr><td>$\tau$</td><td>Gillespie waiting time (1); rescaled time $\gamma t$ (2); treatment initiation rate (8, 9–10)</td></tr>
+                    <tr><td>$r$</td><td>proportion removed $R/N$ (2); early growth rate (3, 5)</td></tr>
+                    <tr><td>$\rho$</td><td>reporting fraction (5, 11–13); relative susceptibility to reinfection while latent (9–10)</td></tr>
+                    <tr><td>$L$</td><td>mean latent period (5); latent TB compartment (9–10); likelihood $L(\theta)$ (11–13)</td></tr>
+                    <tr><td>$m$</td><td>number of introductions (4); mosquitoes per human (9–10); number of patches (11–13)</td></tr>
+                    <tr><td>$q$</td><td>extinction probability (1, 4, 7); MCMC proposal $q(\theta'\mid\theta)$ (11–13)</td></tr>
+                    <tr><td>$\theta$</td><td>vector of unknown parameters (5, 11–13); co-infection interaction multiplier (11–13)</td></tr>
+                    <tr><td>$e$</td><td>Euler's number $2.718\ldots$ (everywhere); vaccine efficacy (7, 11–13)</td></tr>
+                    <tr><td>$z$, $Z$, $Z_n$</td><td>final size $z$ (2) and $Z$ (5); size of generation $n$, $Z_n$ (4)</td></tr>
+                    <tr><td>$R(t)$, $R_0$, $R_t$, $R_n$</td><td>removed compartment (people); basic reproduction number; effective reproduction number; network reproduction number (11–13)</td></tr>
+                </table>
             </div>
 
             <div id="glossary">
@@ -123,6 +133,94 @@
                     <tr><td>$\theta$</td><td>“theta”</td><td>Vector of unknown model parameters to be estimated</td></tr>
                     <tr><td>$\ell(\theta)$</td><td>“log-likelihood of theta”</td><td>Log-likelihood: how well parameters $\theta$ explain the data</td></tr>
                     <tr><td>$Z$</td><td>“Z”</td><td>Final size (attack rate); $R_0 = -\ln(1 - Z)/Z$</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-teal-700 mb-3">Week 6: Micro- vs macroparasites <a href="Parasitic_Disease_Models.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$W$</td><td>“W”</td><td>Mean worm burden (intensity): average number of worms per host; the key measure for macroparasites, rather than prevalence</td></tr>
+                    <tr><td>$\Lambda$</td><td>“capital lambda”</td><td>Free-living (environmental) stage: eggs or larvae outside the host</td></tr>
+                    <tr><td>$\lambda$</td><td>“lambda”</td><td>Uptake rate: rate at which hosts pick up larvae from the environment</td></tr>
+                    <tr><td>$k$</td><td>“k”</td><td>Fecundity: eggs or larvae released per worm per unit time. Not the dispersion $k$!</td></tr>
+                    <tr><td>$\mu$</td><td>“mu”</td><td>Worm mortality rate; $1/\mu$ = mean worm lifespan in the host</td></tr>
+                    <tr><td>$\delta$</td><td>“delta”</td><td>Decay rate of the environmental stage</td></tr>
+                    <tr><td>$R_0 = \dfrac{\lambda k}{\mu\delta}$</td><td>“R nought equals lambda k over mu delta”</td><td>Macroparasite $R_0$: offspring worms that reach adulthood per adult worm (from $dW/dt = \lambda\Lambda - \mu W$, $d\Lambda/dt = kW - \delta\Lambda$)</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-cyan-700 mb-3">Week 7: Vaccination &amp; control <a href="Interactive_Vaccination_Control_Module.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$p$</td><td>“p”</td><td>Vaccination coverage: proportion of the population vaccinated</td></tr>
+                    <tr><td>$e$</td><td>“e”</td><td>Vaccine efficacy: proportion of vaccinees protected. Not Euler’s number $e$</td></tr>
+                    <tr><td>$p_c = \dfrac{1 - 1/R_0}{e}$</td><td>“p c”</td><td>Critical coverage needed to stop transmission</td></tr>
+                    <tr><td>$R_e = R_0(1 - pe)$</td><td>“R e”</td><td>Effective reproduction number after vaccination; with a perfect vaccine, $R_0(1 - p)$</td></tr>
+                    <tr><td>$V$</td><td>“V”</td><td>Vaccinated compartment in the SIRV model</td></tr>
+                    <tr><td>$\nu$</td><td>“nu” (“new”)</td><td>Routine vaccination rate: rate at which susceptibles are vaccinated</td></tr>
+                    <tr><td>$\mu$</td><td>“mu”</td><td>Birth and death rate (population turnover)</td></tr>
+                    <tr><td>$S^*$</td><td>“S star”</td><td>Equilibrium number (or proportion) of susceptibles; a star marks an equilibrium value</td></tr>
+                    <tr><td>$\nu &gt; \mu(R_0 - 1)$</td><td>“nu greater than mu times R nought minus one”</td><td>Condition for routine vaccination to eliminate infection in the SIRV model</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-rose-700 mb-3">Week 8: HIV/AIDS <a href="Week7_HIV_Dynamics.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$I_1, I_2, A$</td><td>“I one, I two, A”</td><td>Acute infection, chronic infection, and AIDS stages</td></tr>
+                    <tr><td>$\Lambda$</td><td>“capital lambda”</td><td>Recruitment rate: new entries (births or sexual debut) per unit time</td></tr>
+                    <tr><td>$\mu$</td><td>“mu” (“mew”)</td><td>Natural (background) mortality rate</td></tr>
+                    <tr><td>$\alpha$</td><td>“alpha”</td><td>HIV-related excess mortality rate</td></tr>
+                    <tr><td>$S_0 = \Lambda/\mu$</td><td>“S nought”</td><td>Disease-free population size, where births balance deaths</td></tr>
+                    <tr><td>$R_0 \approx \dfrac{\beta}{\mu + \alpha}$</td><td>“R nought”</td><td>HIV $R_0$: transmission rate × mean duration of infection, so a long duration makes $R_0$ large even when $\beta$ is small</td></tr>
+                    <tr><td>$T$</td><td>“T”</td><td>Treated compartment (on antiretroviral therapy)</td></tr>
+                    <tr><td>$\tau$</td><td>“tau”</td><td>Treatment initiation rate: rate of moving from $I$ to $T$</td></tr>
+                    <tr><td>$\beta_T$, $\alpha_T$</td><td>“beta T”, “alpha T”</td><td>Infectivity and excess mortality on treatment ($\beta_T \approx 0$)</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-indigo-700 mb-3">Weeks 9–10: TB &amp; malaria <a href="crash_unit_a.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$\lambda(t) = \beta I/N$</td><td>“lambda of t”</td><td>Force of infection on one susceptible</td></tr>
+                    <tr><td>$L$</td><td>“L”</td><td>Latent TB compartment: infected, not yet infectious</td></tr>
+                    <tr><td>$\kappa$</td><td>“kappa”</td><td>Progression rate from latent to active TB; $1/\kappa$ = mean latent time</td></tr>
+                    <tr><td>$\omega$</td><td>“omega”</td><td>Rate of leaving latency without progressing (clearance or death)</td></tr>
+                    <tr><td>$\dfrac{\kappa}{\kappa + \omega}$</td><td>“kappa over kappa plus omega”</td><td>Probability that a latent infection progresses to active disease</td></tr>
+                    <tr><td>$R_0 = \dfrac{\beta}{\gamma}\cdot\dfrac{\kappa}{\kappa + \omega}$</td><td>“R nought”</td><td>TB $R_0$: infections caused if active × probability of becoming active</td></tr>
+                    <tr><td>$\rho$</td><td>“rho”</td><td>Relative susceptibility of latently infected people to reinfection (term $\rho\lambda L$)</td></tr>
+                    <tr><td>$\tau$</td><td>“tau”</td><td>Treatment initiation rate, $\approx 1/\text{delay to treatment}$</td></tr>
+                    <tr><td>$S_h, I_h, N_h$</td><td>“S h” …</td><td>Susceptible, infected and total humans</td></tr>
+                    <tr><td>$S_v, I_v$</td><td>“S v”, “I v”</td><td>Susceptible and infected mosquitoes (vectors)</td></tr>
+                    <tr><td>$a$</td><td>“a”</td><td>Biting rate: bites on humans per mosquito per day</td></tr>
+                    <tr><td>$m$</td><td>“m”</td><td>Vector density: mosquitoes per human</td></tr>
+                    <tr><td>$b$, $c$</td><td>“b”, “c”</td><td>Transmission probability per bite: mosquito → human ($b$) and human → mosquito ($c$)</td></tr>
+                    <tr><td>$\lambda_h = ab\,I_v/N_h$</td><td>“lambda h”</td><td>Force of infection on humans</td></tr>
+                    <tr><td>$\lambda_v = ac\,I_h/N_h$</td><td>“lambda v”</td><td>Force of infection on mosquitoes</td></tr>
+                    <tr><td>$\gamma_h$</td><td>“gamma h”</td><td>Human recovery rate</td></tr>
+                    <tr><td>$\mu_v$</td><td>“mu v”</td><td>Mosquito mortality rate; $1/\mu_v$ = mean mosquito lifespan</td></tr>
+                    <tr><td>$n$</td><td>“n”</td><td>Extrinsic incubation period (EIP): days the parasite needs inside the mosquito before it can infect</td></tr>
+                    <tr><td>$e^{-\mu_v n}$</td><td>“e to the minus mu v n”</td><td>Probability a mosquito survives the EIP</td></tr>
+                    <tr><td>$R_0 \propto \dfrac{m a^2}{\gamma_h \mu_v} e^{-\mu_v n}$</td><td>“R nought is proportional to m a squared …”</td><td>Ross–Macdonald $R_0$: $a$ is squared because transmission needs two bites. The next-generation $R_0$ is its square root</td></tr>
+                    <tr><td>$a(t) = a_0[1 + \alpha\sin(\cdot)]$</td><td>“a of t”</td><td>Seasonal biting rate: baseline $a_0$, amplitude $\alpha$</td></tr>
+                </table>
+
+                <h2 class="text-xl font-bold text-amber-700 mb-3">Weeks 11–13: Metapopulations, networks, co-infection &amp; inference <a href="crash_unit_b.html" class="text-sm font-medium text-blue-600 hover:underline ml-2">module →</a></h2>
+                <table class="mb-8">
+                    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+                    <tr><td>$S_i, I_i, N_i$</td><td>“S sub i” …</td><td>Compartments and population in patch $i$ (e.g. a county), $i = 1, \ldots, m$</td></tr>
+                    <tr><td>$\beta_{ij}$</td><td>“beta i j”</td><td>Coupling: transmission to patch $i$ from infectious people in patch $j$</td></tr>
+                    <tr><td>$\lambda_i = \sum_j \beta_{ij} I_j/N_j$</td><td>“lambda i”</td><td>Force of infection in patch $i$, summed over all patches</td></tr>
+                    <tr><td>$k$</td><td>“k”</td><td>Degree: number of contacts a person has in a network</td></tr>
+                    <tr><td>$E[k]$, $E[k^2]$</td><td>“E of k”, “E of k squared”</td><td>Mean degree and second moment of the degree distribution</td></tr>
+                    <tr><td>$R_n \propto \dfrac{E[k^2] - E[k]}{E[k]}$</td><td>“R n”</td><td>Network reproduction number: grows with the variance of contacts (hubs)</td></tr>
+                    <tr><td>$I_A, I_B, I_{AB}$</td><td>“I A, I B, I A B”</td><td>Infected with A only, B only, and both (co-infection)</td></tr>
+                    <tr><td>$\theta$</td><td>“theta”</td><td>Interaction multiplier: how much infection A changes susceptibility to B</td></tr>
+                    <tr><td>$Y_t$, $y_t$</td><td>“Y sub t”</td><td>Observed (reported) cases at time $t$, not true incidence</td></tr>
+                    <tr><td>$\lambda_t(\theta)$</td><td>“lambda t of theta”</td><td>Model-predicted mean cases at time $t$ for parameters $\theta$</td></tr>
+                    <tr><td>$L(\theta)$, $\ell(\theta)$</td><td>“L of theta”, “l of theta”</td><td>Likelihood and log-likelihood, $\ell = \log L$</td></tr>
+                    <tr><td>$\operatorname{Var}(Y) = \mu + \mu^2/k$</td><td>“variance of Y”</td><td>Negative binomial variance: mean $\mu$, dispersion $k$</td></tr>
+                    <tr><td>$p(\theta)$</td><td>“p of theta”</td><td>Prior distribution: beliefs about $\theta$ before seeing data</td></tr>
+                    <tr><td>$p(\theta \mid \text{data})$</td><td>“p of theta given data”</td><td>Posterior distribution, $\propto L(\text{data}\mid\theta)\,p(\theta)$</td></tr>
+                    <tr><td>$\theta'$</td><td>“theta prime”</td><td>Candidate parameter value proposed in MCMC</td></tr>
+                    <tr><td>$q(\theta' \mid \theta)$</td><td>“q of theta prime given theta”</td><td>Proposal distribution: how candidates are generated</td></tr>
+                    <tr><td>$\alpha$</td><td>“alpha”</td><td>Metropolis–Hastings acceptance probability</td></tr>
                 </table>
             </div>
             <p id="no-match" class="hidden text-slate-500 italic">No symbols match that filter.</p>
