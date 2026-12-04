@@ -409,6 +409,7 @@
             <tbody>
                 <tr><td colspan="3" style="background:#e0e7ff; font-weight:600; color:#3730a3;">TB</td></tr>
                 <tr><td><strong>\(L\)</strong></td><td>“L”</td><td>Latent TB compartment: infected, not yet infectious</td></tr>
+                <tr><td><strong>\(\kappa\)</strong></td><td>“kappa”</td><td>Progression rate from latent to active TB; \(1/\kappa\) = mean latent time</td></tr>
                 <tr><td><strong>\(\omega\)</strong></td><td>“omega”</td><td>Rate of leaving latency without progressing (clearance or death)</td></tr>
                 <tr><td><strong>\(\kappa/(\kappa + \omega)\)</strong></td><td>“kappa over kappa plus omega”</td><td>Probability that a latent infection progresses to active disease</td></tr>
                 <tr><td><strong>\(R_0 = \frac{\beta}{\gamma}\cdot\frac{\kappa}{\kappa + \omega}\)</strong></td><td>“R nought”</td><td>TB \(R_0\): infections caused if active × probability of becoming active</td></tr>
@@ -417,10 +418,12 @@
                 <tr><td colspan="3" style="background:#e0e7ff; font-weight:600; color:#3730a3;">Malaria</td></tr>
                 <tr><td><strong>\(S_h, I_h, N_h\)</strong></td><td>“S h, I h, N h”</td><td>Susceptible, infected and total humans</td></tr>
                 <tr><td><strong>\(S_v, I_v\)</strong></td><td>“S v, I v”</td><td>Susceptible and infected mosquitoes (vectors)</td></tr>
+                <tr><td><strong>\(a\)</strong></td><td>“a”</td><td>Biting rate: bites on humans per mosquito per day</td></tr>
                 <tr><td><strong>\(m\)</strong></td><td>“m”</td><td>Vector density: mosquitoes per human</td></tr>
                 <tr><td><strong>\(b\), \(c\)</strong></td><td>“b”, “c”</td><td>Transmission probability per bite: mosquito → human (\(b\)) and human → mosquito (\(c\))</td></tr>
                 <tr><td><strong>\(\lambda_h\), \(\lambda_v\)</strong></td><td>“lambda h”, “lambda v”</td><td>Force of infection on humans (\(ab\,I_v/N_h\)) and on mosquitoes (\(ac\,I_h/N_h\))</td></tr>
                 <tr><td><strong>\(\gamma_h\)</strong></td><td>“gamma h”</td><td>Human recovery rate</td></tr>
+                <tr><td><strong>\(\mu_v\)</strong></td><td>“mu v”</td><td>Mosquito mortality rate; \(1/\mu_v\) = mean mosquito lifespan</td></tr>
                 <tr><td><strong>\(n\)</strong></td><td>“n”</td><td>Extrinsic incubation period (EIP): days the parasite needs inside the mosquito</td></tr>
                 <tr><td><strong>\(e^{-\mu_v n}\)</strong></td><td>“e to the minus mu v n”</td><td>Probability a mosquito survives the EIP</td></tr>
                 <tr><td><strong>\(a(t) = a_0[1 + \alpha\sin(\cdot)]\)</strong></td><td>“a of t”</td><td>Seasonal biting rate: baseline \(a_0\), amplitude \(\alpha\)</td></tr>
