@@ -93,7 +93,7 @@
                         Portal
                     </a>
                     <span class="text-stone-300 h-6 border-l border-stone-300"></span>
-                    <span class="text-emerald-700 font-bold text-lg font-serif">STA 6222: Week 6</span>
+                    <span class="text-emerald-700 font-bold text-lg font-serif">STA 6222: Week 7</span>
                 </div>
                 <div class="hidden sm:flex space-x-8 items-center">
                     <button onclick="scrollToSection('hero')" class="text-gray-500 hover:text-emerald-600 px-3 py-2 text-sm font-medium">Overview</button>
@@ -134,6 +134,27 @@
                         <p class="text-sm text-stone-600 mt-1">Compare Routine, Reactive, and NPI approaches.</p>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- NEW SYMBOLS -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+            <div class="bg-cyan-50 border border-cyan-100 rounded-xl p-6">
+                <h2 class="text-lg font-bold text-cyan-800 mb-3">New symbols this week</h2>
+                <table class="w-full text-sm text-slate-700 mb-3">
+                    <tr class="text-left text-slate-900"><th class="p-2">Symbol</th><th class="p-2">Say it</th><th class="p-2">What it represents</th></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( p \)</td><td class="p-2">“p”</td><td class="p-2">Vaccination coverage: proportion of the population vaccinated</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( e \)</td><td class="p-2">“e”</td><td class="p-2">Vaccine efficacy: proportion of vaccinees protected. Not Euler’s number \( e \) in \( e^{-\lambda(1-q)} \)</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( p_c = \dfrac{1 - 1/R_0}{e} \)</td><td class="p-2">“p c”</td><td class="p-2">Critical coverage needed to stop transmission</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( R_e = R_0(1 - pe) \)</td><td class="p-2">“R e”</td><td class="p-2">Effective reproduction number after vaccination; with a perfect vaccine (\( e = 1 \)), \( (1 - p)R_0 \)</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( V \)</td><td class="p-2">“V”</td><td class="p-2">Vaccinated compartment in the SIRV model</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( \nu \)</td><td class="p-2">“nu” (“new”)</td><td class="p-2">Routine vaccination rate: rate at which susceptibles are vaccinated</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( \mu \)</td><td class="p-2">“mu”</td><td class="p-2">Birth and death rate (population turnover)</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( S^* \)</td><td class="p-2">“S star”</td><td class="p-2">Equilibrium susceptible population; a star marks an equilibrium value</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( \nu > \mu(R_0 - 1) \)</td><td class="p-2">“nu greater than mu times R nought minus one”</td><td class="p-2">Condition for routine vaccination to eliminate infection</td></tr>
+                    <tr class="border-t border-cyan-100"><td class="p-2 font-semibold whitespace-nowrap">\( \lambda \) in \( q = e^{-\lambda(1-q)} \)</td><td class="p-2">“lambda”</td><td class="p-2">Mean offspring number after vaccination, here \( \lambda = R_e \) (Poisson offspring, as in Week 4). Not the force of infection</td></tr>
+                </table>
+                <p class="text-sm text-cyan-700">Symbols from earlier weeks (\( R_0 \), \( \beta \), \( q \), …) are in the <a href="glossary.html" class="underline">notation glossary</a>.</p>
             </div>
         </section>
 
@@ -362,7 +383,8 @@
                     <li>Week 1-3: Deterministic Foundations (SIR/SEIR)</li>
                     <li>Week 4: Branching Processes</li>
                     <li>Week 5: Parameter Estimation</li>
-                    <li class="text-emerald-400 font-bold">Week 6: Vaccination & Control</li>
+                    <li>Week 6: Micro- vs Macroparasites</li>
+                    <li class="text-emerald-400 font-bold">Week 7: Vaccination & Control</li>
                 </ul>
             </div>
             <div>
@@ -375,7 +397,7 @@
             </div>
         </div>
         <div class="text-center mt-12 text-xs text-slate-500">
-            Generated for STA 6222 Educational Purposes. Based on Week 6 Course Material.
+            Generated for STA 6222 Educational Purposes. Based on Week 7 Course Material.
         </div>
     </footer>
 
