@@ -115,6 +115,24 @@
                         Comprehensive "Ground Zero" Study Guide | STA 6222 | Dr. Moses Ndiritu
                     </div>
 
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-blue-800 mb-2">New symbols this week</h4>
+                        <table class="w-full text-sm mb-2">
+                            <tr class="text-left text-slate-900"><th class="p-2">Symbol</th><th class="p-2">Say it</th><th class="p-2">What it represents</th></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$T_d = \ln 2 / r$</strong></td><td class="p-2">“T d”</td><td class="p-2">Doubling time of early cases</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$\lambda_t$</strong></td><td class="p-2">“lambda t”</td><td class="p-2">Expected number of cases on day $t$ (Poisson mean). Not the force of infection $\lambda$ of Week 2!</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$a$</strong></td><td class="p-2">“a”</td><td class="p-2">Intercept of the GLM $\log \lambda_t = a + rt$ (log of expected cases at $t = 0$)</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$\hat{r}$</strong></td><td class="p-2">“r hat”</td><td class="p-2">An estimate of $r$; a hat always marks an estimate</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$w(t)$</strong></td><td class="p-2">“w of t”</td><td class="p-2">Generation interval distribution: time from infection of a case to infection of those it infects</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$\theta$</strong></td><td class="p-2">“theta”</td><td class="p-2">Vector of unknown model parameters, e.g. $\theta = (\beta, \gamma)$</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$\ell(\theta)$</strong></td><td class="p-2">“log-likelihood of theta”</td><td class="p-2">How well parameters $\theta$ explain the data; maximised to estimate $\theta$</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$\rho$</strong></td><td class="p-2">“rho”</td><td class="p-2">Reporting fraction: proportion of infections that appear in the data</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$Z$</strong></td><td class="p-2">“Z”</td><td class="p-2">Final size (attack rate). Not the generation size $Z_n$ of Week 4</td></tr>
+                            <tr class="border-t border-blue-100"><td class="p-2"><strong>$L = 1/\sigma$</strong></td><td class="p-2">“L”</td><td class="p-2">Mean latent period (with $D = 1/\gamma$, the mean infectious period)</td></tr>
+                        </table>
+                        <p class="text-sm text-blue-700 m-0">Symbols from earlier weeks ($r$, $\beta$, $\gamma$, $\sigma$, $R_0$, …) are in the <a href="glossary.html" class="underline">notation glossary</a>.</p>
+                    </div>
+
                     <h2>1. Why Parameter Estimation Matters</h2>
                     <p>
                         A transmission model is only as useful as its parameters. In real outbreaks, we do not know the true transmission rate, reporting fraction, or even the initial number of infectious individuals. Estimation links surveillance data to model-based decisions like forecasting, intervention planning, and uncertainty assessment.
