@@ -90,6 +90,29 @@
                         <a href="Lecture_01_Introduction_to_Disease_Transmission_Modelling.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
                     </div>
 
+                    <div class="bg-sky-50 border border-sky-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-sky-800 mb-2">New symbols this week</h4>
+                        <table style="margin-bottom:0.5rem">
+                            <tr><th>Symbol</th><th>Say it</th><th>What it represents</th></tr>
+                            <tr><td><strong>$R_0$</strong></td><td>“R nought”</td><td>Basic reproduction number: secondary infections from one case in a fully susceptible population</td></tr>
+                            <tr><td><strong>$c, p, D$</strong></td><td>“c, p, D”</td><td>Contacts per day, transmission probability per contact, mean infectious duration; $R_0 = cpD$</td></tr>
+                            <tr><td><strong>$R_t$</strong></td><td>“R t”</td><td>Reproduction number at time $t$</td></tr>
+                            <tr><td><strong>$R$</strong></td><td>“R”</td><td>Offspring mean in a transmission chain (sections 3–4). Not the recovered compartment $R(t)$ of section 5</td></tr>
+                            <tr><td><strong>$Z_n$</strong></td><td>“Z n”</td><td>Number of cases in generation $n$</td></tr>
+                            <tr><td><strong>$T_g$, $T_d$</strong></td><td>“T g”, “T d”</td><td>Generation time and doubling time, $T_d = \ln 2 / r$</td></tr>
+                            <tr><td><strong>$r$</strong></td><td>“r”</td><td>Exponential growth rate: cases grow like $e^{rt}$</td></tr>
+                            <tr><td><strong>$\xi$</strong></td><td>“xi” (“ksee”)</td><td>Offspring count of one case (written $X$ in Week 4)</td></tr>
+                            <tr><td><strong>$G(s)$</strong></td><td>“G of s”</td><td>Probability generating function, $\mathbb{E}\,s^{\xi}$</td></tr>
+                            <tr><td><strong>$q$</strong></td><td>“q”</td><td>Extinction probability: smallest root of $s = G(s)$</td></tr>
+                            <tr><td><strong>$S, I, R, N$</strong></td><td>“S, I, R, N”</td><td>Susceptible, infectious, recovered, and total population</td></tr>
+                            <tr><td><strong>$\beta$, $\gamma$</strong></td><td>“beta”, “gamma”</td><td>Transmission rate and recovery rate; $1/\gamma$ = mean infectious period</td></tr>
+                            <tr><td><strong>$z$</strong></td><td>“z”</td><td>Final size: proportion ever infected, $1 - z = e^{-R_0 z}$</td></tr>
+                            <tr><td><strong>$I_0$</strong></td><td>“I nought”</td><td>Number of initial infectious cases</td></tr>
+                            <tr><td><strong>$\tau$, $a_1, a_2$</strong></td><td>“tau”, “a one, a two”</td><td>Gillespie algorithm: waiting time to the next event, and the event rates (infection, recovery)</td></tr>
+                        </table>
+                        <p class="text-sm text-sky-700 m-0">Every week's symbols are collected in the <a href="glossary.html" class="underline">notation glossary</a>.</p>
+                    </div>
+
                     <h2>1. What Is a Model?</h2>
                     <p>A <strong>model</strong> is a simplified representation of reality, designed to answer a specific question. It is judged by whether it is fit for its purpose, not by how realistic it is. As Box (1976) put it, since all models are wrong, we must be alert to what is <em>importantly</em> wrong.</p>
                     <div class="bg-blue-50 border border-blue-100 p-4 rounded-lg mb-6">
