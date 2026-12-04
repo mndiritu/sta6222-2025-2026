@@ -90,6 +90,33 @@
                         <a href="Lecture_02_Classical_Epidemic_Models_SIR.pptx" class="ml-2 inline-flex items-center gap-1 text-blue-600 hover:underline text-sm"><i data-lucide="download" class="w-4 h-4"></i> Lecture slides</a>
                     </div>
 
+                    <h2 style="margin-top:0">Reading the SIR Model: Symbols &amp; Pronunciation</h2>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-4 text-sm font-mono">
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#2563eb">S</span>
+                        <span class="text-slate-500">— $\beta SI/N$ →</span>
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#dc2626">I</span>
+                        <span class="text-slate-500">— $\gamma I$ →</span>
+                        <span class="px-4 py-2 rounded-lg text-white font-bold" style="background:#16a34a">R</span>
+                    </div>
+                    <table>
+                        <tr><th>Symbol</th><th>Say it</th><th>What it represents</th></tr>
+                        <tr><td><strong style="color:#2563eb">$S(t)$</strong></td><td>“S of t”</td><td>Susceptible: people who can still be infected, at time $t$</td></tr>
+                        <tr><td><strong style="color:#dc2626">$I(t)$</strong></td><td>“I of t”</td><td>Infectious: people infected and able to transmit, at time $t$</td></tr>
+                        <tr><td><strong style="color:#16a34a">$R(t)$</strong></td><td>“R of t”</td><td>Removed: recovered (immune), isolated or dead; no longer transmit</td></tr>
+                        <tr><td><strong>$N$</strong></td><td>“N”</td><td>Total population, $N = S + I + R$ (constant: closed population)</td></tr>
+                        <tr><td><strong>$s, i, r$</strong></td><td>“small s of t” …</td><td>Proportions $s = S/N$, $i = I/N$, $r = R/N$, so $s + i + r = 1$</td></tr>
+                        <tr><td><strong>$dS/dt$</strong></td><td>“d S by d t”</td><td>Rate of change of $S$: people per day (negative = $S$ falling)</td></tr>
+                        <tr><td><strong>$\beta$</strong></td><td>“beta”</td><td>Transmission rate: infections caused per infectious person per day in a fully susceptible population</td></tr>
+                        <tr><td><strong>$\gamma$</strong></td><td>“gamma”</td><td>Recovery (removal) rate per day; $1/\gamma$ = mean infectious period</td></tr>
+                        <tr><td><strong>$R_0 = \beta/\gamma$</strong></td><td>“R nought”</td><td>Basic reproduction number: secondary cases per case in a fully susceptible population</td></tr>
+                        <tr><td><strong style="color:#dc2626">$R_t = R_0\,s(t)$</strong></td><td>“R t” (or $R_e$, “R e”)</td><td>Effective reproduction number at time $t$. Not the same as $R(t)$!</td></tr>
+                    </table>
+                    <p class="text-sm">Say: “dS by dt equals minus beta S I over N”.</p>
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold text-amber-800 mb-1">Watch out</h4>
+                        <p class="text-amber-800 text-sm m-0">$R(t)$ is a compartment (people). $R_t$ is a reproduction number (cases per case). $R_0$ is said “R nought” (UK/Kenya) or “R zero” (US).</p>
+                    </div>
+
                     <h2>1. Kermack &amp; McKendrick (1927)</h2>
                     <p>Why does an epidemic end while susceptibles remain? Because transmission depends on the <strong>supply of susceptibles</strong>: as they are depleted, each case produces fewer new cases, and once that falls below one the epidemic declines. Kermack and McKendrick compared their theory with the 1905–06 Bombay plague.</p>
                     <h3>Assumptions</h3>
