@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Week 7: HIV/AIDS Models & Chronic Infection Dynamics</title>
+    <title>Week 8: HIV/AIDS Models & Chronic Infection Dynamics</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -84,7 +84,7 @@
                         <span class="hidden md:inline">Back to Course Portal</span>
                         <span class="md:hidden">Back</span>
                     </a>
-                    <div class="font-bold text-xl tracking-tight">STA 6222 <span class="text-blue-400 font-normal hidden sm:inline">| Week 7</span></div>
+                    <div class="font-bold text-xl tracking-tight">STA 6222 <span class="text-blue-400 font-normal hidden sm:inline">| Week 8</span></div>
                 </div>
 
                 <!-- Right Side: Navigation Buttons -->
@@ -110,8 +110,28 @@
         <!-- HANDOUT TAB -->
         <div id="handout" class="tab-content active max-w-4xl mx-auto">
             <div class="text-center mb-10">
-                <h1 class="text-4xl font-extrabold text-slate-900 mb-4">Week 7 Study Companion</h1>
+                <h1 class="text-4xl font-extrabold text-slate-900 mb-4">Week 8 Study Companion</h1>
                 <p class="text-lg text-slate-600">HIV/AIDS Models & Chronic Infection Dynamics</p>
+            </div>
+
+            <!-- New Symbols -->
+            <div class="bg-rose-50 rounded-lg border border-rose-100 mb-6 p-6">
+                <h3 class="text-lg font-bold text-rose-800 mb-3">New symbols this week</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-700 mb-3">
+                        <tr class="text-slate-900"><th class="p-2">Symbol</th><th class="p-2">Say it</th><th class="p-2">What it represents</th></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$I_1, I_2, A$</td><td class="p-2">“I one, I two, A”</td><td class="p-2">Acute infection, chronic infection, and AIDS stages</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$\Lambda$</td><td class="p-2">“capital lambda”</td><td class="p-2">Recruitment rate: new entries (births or sexual debut) per unit time. Not the force of infection $\lambda$</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$\mu$</td><td class="p-2">“mu” (“mew”)</td><td class="p-2">Natural (background) mortality rate; $1/\mu$ = mean time in the sexually active population</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$\alpha$</td><td class="p-2">“alpha”</td><td class="p-2">HIV-related excess mortality rate</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$S_0 = \Lambda/\mu$</td><td class="p-2">“S nought”</td><td class="p-2">Disease-free population size, where births balance deaths</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$R_0 \approx \dfrac{\beta}{\mu + \alpha}$</td><td class="p-2">“R nought”</td><td class="p-2">Transmission rate × mean duration of infection, $1/(\mu + \alpha)$</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$T$</td><td class="p-2">“T”</td><td class="p-2">Treated compartment (on ART)</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$\tau$</td><td class="p-2">“tau”</td><td class="p-2">Treatment initiation rate: rate of moving from $I$ to $T$; $1/\tau$ = mean time to start ART</td></tr>
+                        <tr class="border-t border-rose-100"><td class="p-2 font-semibold whitespace-nowrap">$\beta_T$, $\alpha_T$</td><td class="p-2">“beta T”, “alpha T”</td><td class="p-2">Infectivity and excess mortality on treatment ($\beta_T \approx 0$)</td></tr>
+                    </table>
+                </div>
+                <p class="text-sm text-rose-700">Symbols from earlier weeks ($S$, $I$, $\beta$, $R_0$, …) are in the <a href="glossary.html" class="underline">notation glossary</a>.</p>
             </div>
 
             <!-- Section 1 -->
@@ -226,7 +246,7 @@
                     <div class="math-block">
                         $$ \frac{dT}{dt} = \tau I - (\mu + \alpha_T) T $$
                     </div>
-                    <p className="font-semibold text-slate-800 mt-4">Concept: Treatment as Prevention</p>
+                    <p class="font-semibold text-slate-800 mt-4">Concept: Treatment as Prevention</p>
                     <p>Increasing $\tau$ moves people out of the highly infectious $I$ state, lowering the effective reproduction number.</p>
                 </div>
             </div>
