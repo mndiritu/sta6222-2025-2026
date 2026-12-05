@@ -12,7 +12,7 @@
 # -------------------------------------------------------------
 
 # Load dataset
-df <- read.csv("data/week3_seir_simulations.csv")   # Replace with: "data/week3_seir_simulations.csv"
+df <- read.csv("data/week3_seir_simulations.csv")   # working directory = repository root (open the .Rproj)
 
 # Examine structure
 head(df)
@@ -33,7 +33,9 @@ legend("topright", legend=c("Baseline","Long Latent"),
        col=c("blue","red"), lty=c(1,2), lwd=2)
 
 # --- Plot 2: Compare all four scenarios ---
+# ylim covers every scenario; without it the taller peaks are cut off
 plot(baseline$time, baseline$I, type="l", lwd=2, col="blue",
+     ylim=c(0, max(df$I)),
      xlab="Time (days)", ylab="Proportion Infectious",
      main="Comparison of Four SEIR Scenarios")
 lines(long_latent$time,   long_latent$I,   col="red",    lty=2, lwd=2)

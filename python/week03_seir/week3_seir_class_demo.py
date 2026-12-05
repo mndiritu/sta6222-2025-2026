@@ -15,7 +15,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # Load dataset
-df = pd.read_csv("week3_seir_simulations.csv")   # Replace with: "data/week3_seir_simulations.csv"
+df = pd.read_csv("data/week3_seir_simulations.csv")   # run from the repository root
 
 # Check structure
 print(df.head())

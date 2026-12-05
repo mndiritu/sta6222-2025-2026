@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STA 6222: Week 3 Live-Coding Workshop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0.75rem 0; }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        :not(pre) > code { background: #f1f5f9; padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.85em; }
+        table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+        th { text-align: left; background: #f1f5f9; padding: 0.5rem; color: #0f172a; }
+        td { padding: 0.5rem; border-top: 1px solid #e2e8f0; color: #475569; }
+        main h2 { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 2.5rem 0 0.75rem; }
+        .step { display: inline-block; background: #ffedd5; color: #9a3412; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 9999px; margin-right: 0.5rem; vertical-align: middle; }
+        /* language toggle: show only the chosen language's code */
+        body.show-r .lang-py, body.show-py .lang-r { display: none; }
+        .lang-btn[aria-pressed="true"] { background: #ea580c; color: white; border-color: #ea580c; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen show-r">
+
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center h-16 gap-4">
+                <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium pr-4 border-r border-slate-700">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Portal
+                </a>
+                <div class="font-bold text-xl tracking-tight text-blue-400">STA 6222</div>
+                <div class="text-slate-400 text-sm hidden sm:block">Week 3 Workshop</div>
+                <div class="ml-auto flex gap-2" role="group" aria-label="Choose language">
+                    <button class="lang-btn px-3 py-1 text-sm font-bold rounded border border-slate-600" data-lang="r" aria-pressed="true">R</button>
+                    <button class="lang-btn px-3 py-1 text-sm font-bold rounded border border-slate-600" data-lang="py" aria-pressed="false">Python</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-xl shadow-sm border border-slate-200 text-slate-700 leading-relaxed">
+            <span class="px-3 py-1 bg-orange-100 text-orange-800 text-sm font-bold rounded-full">Week 3 · Live coding · about 30 minutes</span>
+            <h1 class="text-3xl font-bold text-slate-900 mt-4 mb-2">Workshop: Four SEIR Scenarios in R or Python</h1>
+            <p class="text-slate-500">You will load four ready-made SEIR simulations, plot them one by one, and see how the latent period and the transmission rate change the epidemic curve. Pick your language with the <strong>R / Python</strong> buttons at the top; the code on this page switches with it.</p>
+
+            <div class="bg-sky-50 border border-sky-100 p-4 rounded-lg mt-6">
+                <h2 class="!mt-0 !text-base text-sky-900">By the end you will be able to</h2>
+                <ul class="list-disc pl-5 text-sky-900 text-sm space-y-1">
+                    <li>clone the course repository and run a script from it;</li>
+                    <li>load a simulation dataset and pull out one scenario at a time;</li>
+                    <li>overlay epidemic curves and explain why they differ.</li>
+                </ul>
+            </div>
+
+            <h2>Before you start</h2>
+            <div class="lang-r">
+                <p>Install <a class="text-orange-600 underline" href="https://cran.r-project.org/">R</a> and <a class="text-orange-600 underline" href="https://posit.co/download/rstudio-desktop/">RStudio</a>. The script uses only base R, so you do not need any extra packages.</p>
+            </div>
+            <div class="lang-py">
+                <p>Install Python 3 and an editor such as VS Code. After you have the code (step 1), install the packages from the repository folder:</p>
+                <pre><code>pip install -r requirements.txt</code></pre>
+                <p>This workshop needs <code>pandas</code> and <code>matplotlib</code>.</p>
+            </div>
+            <p>Git is optional: step 1 shows a way to get the code without it.</p>
+
+            <h2><span class="step">Step 1</span>Get the course code</h2>
+            <p>The course repository is <a class="text-orange-600 underline" href="https://github.com/mndiritu/sta6222-2025-2026">github.com/mndiritu/sta6222-2025-2026</a>. Everyone works from the same copy, so your code and the lecturer's match. Choose one of these:</p>
+            <ul class="list-disc pl-5 space-y-2">
+                <li><strong>With Git in a terminal:</strong>
+<pre><code>cd ~/Dev            # or any folder you like
+git clone https://github.com/mndiritu/sta6222-2025-2026.git
+cd sta6222-2025-2026
+ls</code></pre></li>
+                <li><strong>With RStudio:</strong> File → New Project → Version Control → Git, paste the URL above, then Create Project.</li>
+                <li><strong>Without Git:</strong> on the repository page press the green <em>Code</em> button, choose <em>Download ZIP</em>, then unzip it.</li>
+            </ul>
+            <p>You should see folders such as <code>R/</code>, <code>python/</code>, <code>data/</code> and <code>notes/</code>. These hold the course code for the rest of the semester.</p>
+
+            <h2><span class="step">Step 2</span>Open the Week 3 script</h2>
+            <div class="lang-r">
+                <p>Open <code>sta6222-2025-2026.Rproj</code> first. This makes the repository folder your working directory, so the data path in the script works. Then open:</p>
+                <pre><code>R/week03_seir/week3_seir_class_demo.R</code></pre>
+            </div>
+            <div class="lang-py">
+                <p>Open the repository folder in your editor and run everything from that folder (not from inside <code>python/</code>), so the data path works. The script is:</p>
+                <pre><code>python/week03_seir/week3_seir_class_demo.py</code></pre>
+            </div>
+            <p>We will run it a few lines at a time. You can also type the code below into a fresh script as we go.</p>
+
+            <h2><span class="step">Step 3</span>Load the dataset</h2>
+<pre class="lang-r"><code>df &lt;- read.csv("data/week3_seir_simulations.csv")
+head(df)
+unique(df$scenario_id)</code></pre>
+<pre class="lang-py"><code>import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("data/week3_seir_simulations.csv")
+print(df.head())
+print(df["scenario_id"].unique())</code></pre>
+            <p>Each row is one day of one scenario. The columns are <code>scenario_id</code>, <code>time</code> (days 0–160), the compartments <code>S</code>, <code>E</code>, <code>I</code>, <code>R</code> as proportions of the population, and the parameters <code>beta</code>, <code>sigma</code> and <code>gamma</code>. There are four scenarios:</p>
+            <table class="mt-3">
+                <tr><th>Scenario</th><th>$\beta$</th><th>$\sigma$</th><th>Mean latent period $1/\sigma$</th><th>$R_0 = \beta/\gamma$</th></tr>
+                <tr><td><code>baseline</code></td><td>0.5</td><td>0.2</td><td>5 days</td><td>5</td></tr>
+                <tr><td><code>long_latent</code></td><td>0.5</td><td>0.1</td><td>10 days</td><td>5</td></tr>
+                <tr><td><code>short_latent</code></td><td>0.5</td><td>0.5</td><td>2 days</td><td>5</td></tr>
+                <tr><td><code>high_transmission</code></td><td>0.9</td><td>0.2</td><td>5 days</td><td>9</td></tr>
+            </table>
+            <p class="text-sm text-slate-500 mt-2">All four use $\gamma = 0.1$, an average infectious period of 10 days.</p>
+
+            <h2><span class="step">Step 4</span>Plot the baseline curve</h2>
+<pre class="lang-r"><code>baseline &lt;- subset(df, scenario_id == "baseline")
+plot(baseline$time, baseline$I, type = "l", lwd = 2,
+     xlab = "Time (days)", ylab = "Proportion infectious")</code></pre>
+<pre class="lang-py"><code>baseline = df[df["scenario_id"] == "baseline"]
+plt.plot(baseline["time"], baseline["I"], linewidth=2)
+plt.xlabel("Time (days)")
+plt.ylabel("Proportion infectious")
+plt.show()</code></pre>
+            <p><strong>What you should see:</strong> the reference epidemic curve, with a smooth rise, one peak and a decline. At the peak, on day 40, about 32% of the population is infectious.</p>
+
+            <h2><span class="step">Step 5</span>Baseline vs a long latent period</h2>
+<pre class="lang-r"><code>long_latent &lt;- subset(df, scenario_id == "long_latent")
+plot(baseline$time, baseline$I, type = "l", col = "blue", lwd = 2,
+     ylim = c(0, max(df$I)),   # room for the taller curves added in step 6
+     xlab = "Time (days)", ylab = "Proportion infectious")
+lines(long_latent$time, long_latent$I, col = "red", lty = 2, lwd = 2)</code></pre>
+<pre class="lang-py"><code>long_latent = df[df["scenario_id"] == "long_latent"]
+plt.plot(baseline["time"], baseline["I"], label="Baseline")
+plt.plot(long_latent["time"], long_latent["I"], linestyle="--", label="Long latent")
+plt.legend()
+plt.show()</code></pre>
+            <p><strong>What you should see:</strong> with a longer latent period, the epidemic rises more slowly. The peak comes later (day 54 instead of 40) and is lower (about 23% instead of 32%).</p>
+            <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 mt-3">
+                <summary class="font-bold text-emerald-900 cursor-pointer">Check: which parameter controls the latent period?</summary>
+                <p class="text-emerald-900 text-sm mt-2">$\sigma$ (sigma). People leave the exposed compartment at rate $\sigma$, so the average latent period is $1/\sigma$. Halving $\sigma$ from 0.2 to 0.1 doubles the latent period from 5 to 10 days.</p>
+            </details>
+
+            <h2><span class="step">Step 6</span>Add short latent and high transmission</h2>
+<pre class="lang-r"><code>short_latent &lt;- subset(df, scenario_id == "short_latent")
+high_trans   &lt;- subset(df, scenario_id == "high_transmission")
+lines(short_latent$time, short_latent$I, col = "green",  lty = 3, lwd = 2)
+lines(high_trans$time,   high_trans$I,   col = "purple", lty = 4, lwd = 2)</code></pre>
+<pre class="lang-py"><code>short_latent = df[df["scenario_id"] == "short_latent"]
+high_trans   = df[df["scenario_id"] == "high_transmission"]
+
+# plt.show() clears the figure, so redraw the first two curves too
+plt.plot(baseline["time"], baseline["I"], label="Baseline")
+plt.plot(long_latent["time"], long_latent["I"], linestyle="--", label="Long latent")
+plt.plot(short_latent["time"], short_latent["I"], linestyle=":", label="Short latent")
+plt.plot(high_trans["time"], high_trans["I"], linestyle="-.", label="High transmission")
+plt.legend()
+plt.show()</code></pre>
+            <p><strong>What you should see:</strong> two fast, tall epidemics.</p>
+            <ul class="list-disc pl-5">
+                <li><strong>Short latent period:</strong> people become infectious sooner, so growth is explosive.</li>
+                <li><strong>High $\beta$:</strong> each infectious person infects more people per day, so the epidemic grows fast, peaks high and burns out quickly.</li>
+            </ul>
+            <p>Both peak on day 28 with about 41–42% infectious, so their curves almost overlap. They look alike for different reasons, which is the point of the discussion below.</p>
+
+            <h2><span class="step">Step 7</span>The four-scenario plot</h2>
+            <p>Put it all together with labels and a legend:</p>
+<pre class="lang-r"><code>plot(baseline$time, baseline$I, type = "l", col = "blue", lwd = 2,
+     ylim = c(0, max(df$I)),
+     xlab = "Time (days)", ylab = "Proportion infectious",
+     main = "Comparison of four SEIR scenarios")
+lines(long_latent$time,  long_latent$I,  col = "red",    lty = 2, lwd = 2)
+lines(short_latent$time, short_latent$I, col = "green",  lty = 3, lwd = 2)
+lines(high_trans$time,   high_trans$I,   col = "purple", lty = 4, lwd = 2)
+legend("topright",
+       legend = c("Baseline", "Long latent", "Short latent", "High transmission"),
+       col = c("blue", "red", "green", "purple"), lty = 1:4, lwd = 2)</code></pre>
+<pre class="lang-py"><code>plt.plot(baseline["time"], baseline["I"], label="Baseline", linewidth=2)
+plt.plot(long_latent["time"], long_latent["I"], label="Long latent", linestyle="--", linewidth=2)
+plt.plot(short_latent["time"], short_latent["I"], label="Short latent", linestyle=":", linewidth=2)
+plt.plot(high_trans["time"], high_trans["I"], label="High transmission", linestyle="-.", linewidth=2)
+plt.xlabel("Time (days)")
+plt.ylabel("Proportion infectious")
+plt.title("Comparison of four SEIR scenarios")
+plt.legend()
+plt.show()</code></pre>
+            <p>The same SEIR model gives four very different epidemics, depending only on its assumptions about the latent period and transmission.</p>
+            <table class="mt-3">
+                <tr><th>Scenario</th><th>Peak day</th><th>Peak % infectious</th><th>% ever infected by day 160</th></tr>
+                <tr><td>Long latent</td><td>54</td><td>23%</td><td>99.4%</td></tr>
+                <tr><td>Baseline</td><td>40</td><td>32%</td><td>99.5%</td></tr>
+                <tr><td>Short latent</td><td>28</td><td>41%</td><td>99.5%</td></tr>
+                <tr><td>High transmission</td><td>28</td><td>42%</td><td>≈100%</td></tr>
+            </table>
+
+            <h2>Discussion questions</h2>
+            <p>Think about each one before opening the answer.</p>
+            <div class="space-y-3">
+                <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <summary class="font-bold text-emerald-900 cursor-pointer">1. What does the latent period change?</summary>
+                    <p class="text-emerald-900 text-sm mt-2">The timing, not how transmissible the disease is. The three latent-period scenarios share $R_0 = 5$ and all end with about 99.5% ever infected. Only the speed, and so the height and date of the peak, differ.</p>
+                </details>
+                <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <summary class="font-bold text-emerald-900 cursor-pointer">2. Which scenario hides quietly, then grows?</summary>
+                    <p class="text-emerald-900 text-sm mt-2">The long latent period. Infections build up in the exposed compartment, where nobody is infectious yet, so case numbers stay low for longer before the epidemic takes off.</p>
+                </details>
+                <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <summary class="font-bold text-emerald-900 cursor-pointer">3. Why does $R_0$ not include $\sigma$?</summary>
+                    <p class="text-emerald-900 text-sm mt-2">In this model nobody leaves the exposed compartment except by becoming infectious, so every exposed person eventually transmits. $R_0 = \beta/\gamma$ counts how many people one infectious person infects; the latent period only changes <em>when</em> that happens. (If people could die while latent, $\sigma$ would enter $R_0$.)</p>
+                </details>
+                <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <summary class="font-bold text-emerald-900 cursor-pointer">4. Short latent and high transmission peak at the same time and height. Are they the same epidemic?</summary>
+                    <p class="text-emerald-900 text-sm mt-2">No. Short latent keeps $R_0 = 5$ and only speeds things up, while high transmission raises $R_0$ to 9, so almost everyone gets infected. Interventions would also act differently: reducing contacts lowers $\beta$, but nothing we do changes the latent period. Peak height and timing alone cannot tell you which mechanism is at work.</p>
+                </details>
+                <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <summary class="font-bold text-emerald-900 cursor-pointer">5. Which scenario resembles COVID-19?</summary>
+                    <p class="text-emerald-900 text-sm mt-2">It depends on the variant. Later variants had both shorter latent periods and higher transmissibility than the original strain, which pushed the curve toward the short-latent and high-$\beta$ shapes.</p>
+                </details>
+            </div>
+
+            <h2>Next week</h2>
+            <p>You have seen how the SEIR model behaves under different biological assumptions. In Week 4 we look at the very start of an outbreak, when only a few people are infected and chance matters: branching processes, and the probability that an outbreak dies out on its own. To explore further now, try the sliders in the <a class="text-orange-600 underline" href="week03_seir_module.html">Week 3 SEIR Explorer</a>.</p>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.body.classList.toggle('show-r', btn.dataset.lang === 'r');
+            document.body.classList.toggle('show-py', btn.dataset.lang === 'py');
+            document.querySelectorAll('.lang-btn').forEach(b => b.setAttribute('aria-pressed', b === btn));
+        }));
+    </script>
+</body>
+</html>
