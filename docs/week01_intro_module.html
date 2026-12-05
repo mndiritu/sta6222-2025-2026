@@ -205,6 +205,18 @@
                     </table>
                     <p><strong>Rule of thumb:</strong> use a stochastic model when the outcome depends on small numbers.</p>
 
+                    <details class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-6">
+                        <summary class="cursor-pointer font-bold text-emerald-900">In plain words: models, $R_0$ and the role of chance</summary>
+                        <div class="mt-4">
+                            <p><strong>One idea explains it all:</strong> a model is a <em>map</em>. It leaves out detail on purpose, and whether it is a good map depends on the journey. A deterministic model tells the <em>average story</em> of an epidemic; a stochastic model tells <em>many possible stories</em>, including the ones where luck decides.</p>
+                            <p><strong>$R_0$ in three pieces.</strong> How many people does one case infect? Multiply contacts per day × chance each contact is infected × days infectious: $R_0 = c \times p \times D$. With 10 contacts a day, a 5% chance per contact and 5 infectious days, $R_0 = 10 \times 0.05 \times 5 = 2.5$. Each piece is a lever: distancing cuts $c$, masks and hygiene cut $p$, isolation and treatment cut $D$. Because $c$ is behaviour, $R_0$ is a property of a disease <em>in a setting</em>, not of the pathogen alone.</p>
+                            <p><strong>How fast?</strong> $R_0$ says how many each case infects; the generation time says how long that takes. With $R_0 = 2$, cases double once per generation: every 5 days if a generation takes 5 days, every 10 days if it takes 10.</p>
+                            <p><strong>Chance at the start.</strong> In the coin game, each case infects 0, 1 or 2 people, 1 on average. Every chain eventually dies out, yet the typical outbreak has about 4 cases and 11% exceed 100. With few cases, luck matters more than the average.</p>
+                            <p><strong>Why the "average outbreak" can mislead.</strong> With $R_0 = 3$, about a third of introductions fizzle out and two thirds infect about 94% of people. The average, about 63%, describes almost no actual outbreak. <em>Like a house fire that either goes out at once or burns the house down: "two thirds of a house burnt" happens to nobody.</em> The ODE describes the major outbreak, not this average.</p>
+                            <p class="mb-0"><strong>Common mistakes.</strong> (1) "A more realistic model is always better": no, a model is judged by whether it answers the question. (2) "$R_0$ is a fixed number for each pathogen": it depends on contacts, so it varies by setting. (3) "$R_0 &gt; 1$ guarantees an outbreak": no, early chains can die out by chance. (4) "The ODE gives the average over outbreaks": it gives the large-outbreak path. (5) "Generation interval = serial interval": the first is infection to infection (rarely seen); the second is symptoms to symptoms (observed).</p>
+                        </div>
+                    </details>
+
                     <h2 class="border-t border-slate-200 pt-8 mt-8">Exam Checklist</h2>
                     <div class="bg-green-50 border border-green-100 p-6 rounded-xl">
                         <div class="checklist-item"><i data-lucide="check-circle" class="w-5 h-5"></i><span>Can you classify a model as mechanistic or phenomenological, deterministic or stochastic, compartmental or individual-based?</span></div>
