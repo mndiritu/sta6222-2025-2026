@@ -294,6 +294,19 @@
             </div>
         </section>
 
+        <!-- Plain Words -->
+        <details class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-slate-700 leading-relaxed">
+            <summary class="cursor-pointer font-bold text-emerald-900 text-lg">In plain words: why worms need a different model</summary>
+            <div class="mt-4 space-y-4">
+                <p><strong class="text-slate-900">One idea explains it all:</strong> for a virus the question is <em>"are you infected?"</em>; for worms it is <em>"how many worms do you carry?"</em> A virus multiplies inside you, so one infection quickly becomes a full-blown illness. Worms do <strong class="text-slate-900">not</strong> multiply inside you: every worm you carry was picked up separately from the environment, and the harm grows with the number. So we count worms ($W$), not people in boxes.</p>
+                <p><em>A virus is like a light switch: on or off. A worm burden is like water in a bucket: the level depends on how fast water pours in (picking up larvae, $\lambda\Lambda$) and how fast it leaks out (worms dying, $\mu W$). That is exactly the equation $dW/dt = \lambda\Lambda - \mu W$.</em></p>
+                <p><strong class="text-slate-900">Why prevalence misleads.</strong> Two villages are both 60% infected. In the first, most infected people carry two or three worms and feel nothing. In the second, a few people carry hundreds and suffer anaemia and stunted growth. Same prevalence, very different disease. That is why intensity is the key measure.</p>
+                <p><strong class="text-slate-900">$R_0$ for worms: follow one worm's life cycle.</strong> An adult worm releases eggs ($k$ per unit time) for its lifetime ($1/\mu$). Each egg or larva survives in the soil or water for about $1/\delta$, and is picked up by a host at rate $\lambda$. Multiply these together and you get $R_0 = \lambda k/(\mu\delta)$: the number of new adult worms one adult worm produces. Each factor is a lever: sanitation and shoes cut uptake ($\lambda$), deworming drugs shorten worm lifespans (raise $\mu$), and clean water and latrines remove eggs from the environment.</p>
+                <p><strong class="text-slate-900">The wormy few.</strong> Worms are clumped: about 20% of people carry about 80% of the worms. Treating those people removes most of the eggs going into the environment. But treatment does not give lasting immunity, so people are reinfected and deworming has to be repeated. The realistic goal is usually to keep heavy infections (and so disease) low, not to eliminate the worm.</p>
+                <p><strong class="text-slate-900">Common mistakes.</strong> (1) "Use SIR for hookworm": it throws away intensity, which is what causes disease. (2) "Prevalence barely fell, so treatment failed": deworming can cut worm burden a lot before prevalence moves. (3) "Treat once and the problem is solved": without lasting immunity, burdens bounce back. (4) Mixing up symbols: here $\lambda$ is the uptake rate (not the Week 2 force of infection) and $k$ is fecundity (not the Week 4 dispersion parameter).</p>
+            </div>
+        </details>
+
         <!-- Quiz Section -->
         <section id="quiz" class="space-y-6 scroll-mt-24">
             <h2 class="text-2xl font-bold text-slate-800 text-center">Self-Assessment</h2>
