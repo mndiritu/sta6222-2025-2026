@@ -163,6 +163,23 @@
                     <h2>7. Superspreading Cuts Both Ways</h2>
                     <p>At fixed $R_0$, a smaller $k$ means most cases infect nobody, so <strong>extinction becomes more likely</strong> (0.89 vs 0.20 at $R_0 = 2$ for $k = 0.1$ vs Poisson). But the outbreaks that do take off are driven by rare, large clusters, so they look <strong>explosive</strong> and are hard to predict. Control measures that target settings where large clusters form (crowded indoor events) are especially effective when $k$ is small.</p>
 
+                    <details class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-6">
+                        <summary class="cursor-pointer font-bold text-emerald-900">In plain words: why outbreaks can fizzle out, and what superspreading changes</summary>
+                        <div class="mt-4">
+                            <p><strong>One idea explains it all:</strong> an outbreak is a <em>family tree</em>. Each case has a random number of "children" (people they infect). $R_0$ is the <em>average</em> number of children, but early on only a handful of cases exist, so luck matters more than the average. If every line in the tree happens to stop, the outbreak is over, even when $R_0 &gt; 1$. <em>Galton and Watson invented this model in the 1870s to ask why family surnames die out.</em></p>
+                            <p><strong>Why it can fizzle with $R_0 = 2$.</strong> Under Poisson offspring, patient zero infects nobody with probability $e^{-2} \approx 14\%$. Even if they infect two people, both may infect nobody. Adding up all the ways the tree can stop gives a 20% chance that one introduction fizzles out. Above $R_0 = 1$ the outbreak <em>can</em> take off; it is not guaranteed to.</p>
+                            <p><strong>Superspreading: same average, very different tree.</strong> Compare two diseases, both with $R_0 = 2$:</p>
+                            <table>
+                                <tr><th></th><th>Everyone similar (Poisson)</th><th>Superspreading ($k = 0.1$)</th></tr>
+                                <tr><td>A case infects nobody</td><td>14%</td><td>74%</td></tr>
+                                <tr><td>One introduction fizzles out</td><td>20%</td><td>89%</td></tr>
+                            </table>
+                            <p>With superspreading, most cases infect nobody and a few infect many: with $R_0 = 2.5$, about 9% of cases cause 80% of transmission. So most introductions die out, but the ones that survive have usually passed through a big cluster and take off <strong>explosively</strong>. <em>Like a box of matches where most are damp: most sparks go out, but the occasional dry one sets the whole room alight.</em></p>
+                            <p><strong>Many sparks.</strong> Each introduction is a separate tree, and a major outbreak needs only one of them to survive. With $R_0 = 1.5$ (Poisson), one introduction takes off 58% of the time; three take off 93% of the time. A few failed importations do not mean a population is safe.</p>
+                            <p class="mb-0"><strong>Common mistakes.</strong> (1) "$R_0 &gt; 1$ means an epidemic is certain": no, it means one is possible. (2) "$R_0$ alone tells you the chance of extinction": no, it also depends on the offspring distribution, so always state the one you assumed. (3) "Superspreading makes outbreaks more likely": no, it makes each one <em>less</em> likely to take off but more explosive and harder to predict when it does. (4) "Imported cases that did not spread prove the disease cannot establish here": no, the next spark may be the one that survives.</p>
+                        </div>
+                    </details>
+
                     <h2>8. From Branching Process to SIR</h2>
                     <p>Once $Z_n$ is large, the law of large numbers takes over: the relative variability of $Z_n$ shrinks and the surviving trajectories grow like $R_0^{\,n}$. As susceptibles become depleted, the branching approximation breaks down and the SIR model takes over.</p>
                     <div class="callout"><strong>Rule of thumb:</strong> stochasticity rules the start and the end of an epidemic (and small populations, such as measles in a highly vaccinated community); determinism rules the middle.</div>
