@@ -250,6 +250,20 @@
                     <p>Increasing $\tau$ moves people out of the highly infectious $I$ state, lowering the effective reproduction number.</p>
                 </div>
             </div>
+
+            <!-- Plain Words -->
+            <details class="bg-emerald-50 border border-emerald-200 rounded-lg p-6 mb-6 text-slate-700 leading-relaxed">
+                <summary class="cursor-pointer font-bold text-emerald-900 text-lg">In plain words: why HIV behaves so differently from measles</summary>
+                <div class="mt-4 space-y-4">
+                    <p><strong class="text-slate-900">One idea explains it all:</strong> $R_0$ = how fast you pass the infection on × how long you can pass it on. Measles spreads very fast for about a week. HIV spreads slowly, since most contacts do not transmit, but for <em>years</em>. With a slow rate multiplied by a long time, HIV can still have $R_0 &gt; 1$: for example, infecting 0.3 partners per year for an average of 10 years gives $R_0 = 3$.</p>
+                    <p><em>Like a dripping tap left on for years: it can flood the floor as surely as a burst pipe left on for an hour.</em></p>
+                    <p><strong class="text-slate-900">It does not burn out; it settles in.</strong> In Week 2 an SIR epidemic ran out of susceptibles and ended. HIV has no recovery, and new people keep joining the sexually active population ($\Lambda$), so the susceptible pool is always topped up. Instead of ending, the infection settles at an <strong>endemic equilibrium</strong>, where each infected person on average replaces exactly one ($R_e = 1$).</p>
+                    <p><strong class="text-slate-900">The early weeks matter.</strong> The acute stage ($I_1$) lasts only weeks, but viral load and infectivity are very high, and most people do not yet know they are infected. A good deal of transmission happens before anyone is diagnosed.</p>
+                    <p><strong class="text-slate-900">Treatment as prevention.</strong> ART makes people almost non-infectious ($\beta_T \approx 0$), so starting it sooner shortens the time spent in the infectious state. In the simulator's model, $R_e \approx \beta/(\mu + \alpha + \tau)$. Continuing the example above ($\beta = 0.3$, $\mu + \alpha = 0.1$), treating people after 2 years on average ($\tau = 0.5$) gives $R_e = 0.3/0.6 = 0.5$: below 1.</p>
+                    <p><strong class="text-slate-900">A surprising effect: success can raise prevalence.</strong> ART also keeps people alive far longer. So even as new infections fall, the number of people <em>living with</em> HIV can go up, because fewer are dying.</p>
+                    <p><strong class="text-slate-900">Common mistakes.</strong> (1) "Each contact rarely transmits, so $R_0$ must be small": no, the long infectious period makes up for it. (2) "HIV will burn out like flu": no, without recovery and with new entrants it becomes endemic. (3) "Rising prevalence means treatment is failing": not necessarily; people on ART are living longer. (4) "ART only helps the person treated": it also prevents onward transmission. (5) Mixing up symbols: $\Lambda$ is recruitment, not the force of infection $\lambda$.</p>
+                </div>
+            </details>
         </div>
 
         <!-- SIMULATION TAB -->
