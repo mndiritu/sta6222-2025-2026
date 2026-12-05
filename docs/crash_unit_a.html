@@ -623,6 +623,30 @@
             </tr>
         </table>
     </div>
+
+    <!-- Plain Words -->
+    <details style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:20px 24px; margin:2rem 0;">
+        <summary style="cursor:pointer; font-weight:bold; color:#064e3b; font-size:1.1rem;">In plain words: what makes TB and malaria different</summary>
+        <div style="margin-top:1rem;">
+            <p><strong>One idea for each disease.</strong> TB is about <em>time</em>: infection now, disease (maybe) years later. Malaria is about the <em>mosquito</em>: it never passes directly from person to person, so everything depends on the insect in between.</p>
+
+            <h4 style="color:#064e3b;">TB: a slow-release reservoir</h4>
+            <p>Most people infected with TB do not get sick straight away; they enter the latent class \(L\), where they are not infectious and may stay for years or for life. Only some ever progress to active, infectious disease. So \(R_0\) = (people an active case infects) × (chance an infected person ever becomes active). For example, if an active case infects 10 people but only 1 in 10 of them ever progresses, \(R_0 = 10 \times 0.1 = 1\).</p>
+            <p><em>Like seeds in the soil: today's infections are tomorrow's cases. Even if you stopped all transmission today, the latent seeds would keep sprouting into new cases for decades.</em></p>
+            <p>That is why TB incidence falls only slowly even under good control, and why preventing progression (preventive therapy for latent infection) is a lever alongside finding and treating active cases.</p>
+
+            <h4 style="color:#064e3b;">Malaria: the mosquito is the bridge</h4>
+            <p>For one human case to cause another, a mosquito must bite an infected person, <strong>survive</strong> about 10 days while the parasite develops (\(n\)), and then bite someone else. That gives malaria its three big levers:</p>
+            <ul>
+                <li><strong>Two bites, so \(a\) counts twice (\(a^2\)).</strong> Bed nets cut biting, and the effect is squared: halving \(a\) divides the classical \(R_0\) by 4.</li>
+                <li><strong>Most mosquitoes die before they become dangerous.</strong> With a 10% daily death rate, about 37% survive the 10 days (\(e^{-1}\)). Spraying (IRS) that doubles the death rate to 20% leaves only about 14% (\(e^{-2}\)), and those that survive also have less time left to bite.</li>
+                <li><strong>Fewer mosquitoes per person (\(m\)).</strong> Larval control and drainage reduce \(m\).</li>
+            </ul>
+            <p><strong>Seasonality.</strong> Cases follow rain, but with a delay: rain → breeding (weeks) → more bites → parasite development in the mosquito → incubation in people → reported cases. Expect the case peak <em>weeks after</em> the rainfall peak.</p>
+
+            <p><strong>Common mistakes.</strong> (1) "Latent TB is infectious": no, only active TB transmits. (2) "TB cases are falling slowly, so control is failing": the latent reservoir keeps producing cases for years. (3) "\(a\) appears once in malaria \(R_0\)": no, two bites per cycle give \(a^2\). (4) Quoting a malaria \(R_0\) without saying whether it is the classical or the square-root version. (5) Expecting malaria cases to peak with the rain rather than weeks later.</p>
+        </div>
+    </details>
 </div>
 
 <!-- TAB 3: LECTURE SLIDES (NEW) -->
