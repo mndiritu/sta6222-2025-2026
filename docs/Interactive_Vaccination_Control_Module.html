@@ -372,6 +372,27 @@
                 </div>
             </div>
         </section>
+
+        <!-- PLAIN WORDS -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <details class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-slate-700 leading-relaxed">
+                <summary class="cursor-pointer font-bold text-emerald-900 text-lg">In plain words: how vaccination stops an epidemic</summary>
+                <div class="mt-4 space-y-4">
+                    <p><strong class="text-slate-900">One idea explains it all:</strong> an epidemic grows only if each case infects more than one person. Vaccination does not need to protect everyone; it needs to protect <em>enough</em> people that each case, on average, meets fewer than one person it can infect. That is herd immunity: \( R_e = R_0(1 - pe) &lt; 1 \).</p>
+                    <p><em>Like a firebreak in a forest: you do not have to remove every tree, only enough that the fire cannot jump from one to the next.</em></p>
+                    <p><strong class="text-slate-900">How much coverage?</strong> The more contagious the disease, the more people must be immune: \( 1 - 1/R_0 \) of the population. Because the vaccine does not protect everyone who gets it, coverage must be higher still: \( p_c = (1 - 1/R_0)/e \). With a 95% effective vaccine:</p>
+                    <table class="w-full text-sm border-collapse">
+                        <tr><th class="text-left bg-white/70 px-3 py-2 text-slate-900">Disease</th><th class="text-left bg-white/70 px-3 py-2 text-slate-900">Must be immune</th><th class="text-left bg-white/70 px-3 py-2 text-slate-900">Coverage needed</th></tr>
+                        <tr><td class="px-3 py-2 border-t border-emerald-200">Flu-like (\( R_0 = 2 \))</td><td class="px-3 py-2 border-t border-emerald-200">50%</td><td class="px-3 py-2 border-t border-emerald-200">53%</td></tr>
+                        <tr><td class="px-3 py-2 border-t border-emerald-200">Measles-like (\( R_0 = 15 \))</td><td class="px-3 py-2 border-t border-emerald-200">93%</td><td class="px-3 py-2 border-t border-emerald-200">98%</td></tr>
+                    </table>
+                    <p>If the vaccine is too weak (\( e &lt; 1 - 1/R_0 \)), \( p_c \) is above 100%: even vaccinating everyone cannot stop transmission. For measles, that happens for any vaccine less than 93% effective.</p>
+                    <p><strong class="text-slate-900">Babies keep refilling the pool (SIRV).</strong> In a real population, newborns arrive without immunity, so the susceptible pool refills all the time. A one-off campaign wears off; routine vaccination must remove susceptibles faster than births add them, which is the condition \( \nu &gt; \mu(R_0 - 1) \).</p>
+                    <p><strong class="text-slate-900">Partial coverage still helps.</strong> Below the threshold an outbreak can still take off, but each vaccinated person makes it more likely to fizzle (Week 4). For \( R_0 = 2 \), one imported case fizzles out 20% of the time with no vaccination, 42% at 25% coverage, and 69% at 40% coverage (perfect vaccine, Poisson offspring).</p>
+                    <p><strong class="text-slate-900">Common mistakes.</strong> (1) "We must vaccinate everyone": no, only enough to push \( R_e \) below 1. (2) "95% coverage with a 95% effective vaccine makes 95% immune": no, \( 0.95 \times 0.95 \approx 90\% \), which is below the 93% that measles needs. (3) "Coverage below the threshold is wasted": no, it makes outbreaks rarer and smaller. (4) "Once the disease is gone we can stop vaccinating": no, births rebuild the susceptible pool and the disease returns when it is reintroduced.</p>
+                </div>
+            </details>
+        </section>
     </main>
 
     <!-- Footer -->
