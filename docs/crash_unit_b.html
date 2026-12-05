@@ -237,6 +237,30 @@
             <li><strong>Repeat:</strong> The resulting chain of samples approximates the posterior distribution.</li>
         </ol>
         <p><strong>Diagnostics (Exam Keywords):</strong> Trace plots (should look like "fuzzy caterpillars"), R-hat (should be < 1.05), Effective Sample Size (ESS).</p>
+
+        <!-- Plain Words -->
+        <details style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:20px 24px; margin:2rem 0;">
+            <summary style="cursor:pointer; font-weight:bold; color:#064e3b; font-size:1.1rem;">In plain words: who meets whom, and how we learn from data</summary>
+            <div style="margin-top:1rem;">
+                <p><strong>One idea for each week.</strong> Week 11: <em>averages hide structure</em>, because people do not mix at random. Week 12: put control where the structure says it will work. Week 13: <em>data are a noisy clue</em>, and inference measures how much the clue tells us.</p>
+
+                <h4 style="color:#064e3b;">Week 11: patches and networks</h4>
+                <p><strong>Patches.</strong> A county's risk depends not only on its own cases but on cases in the places its people travel to and receive visitors from: that is the sum over \(\beta_{ij}\). Nairobi, fed by commuters, can seed every neighbouring county; a remote county with few links may escape for weeks. <em>Like towns along a road network: an outbreak travels along the busiest roads first.</em></p>
+                <p><strong>Networks.</strong> The average number of contacts is not enough; the spread matters. Compare two networks, both averaging 4 contacts each. If everyone has exactly 4, \((E[k^2] - E[k])/E[k] = 3\). If half have 1 and half have 7, it is 5.25: same average, far easier spread. The reason is that infection travels <em>along</em> contacts, so it reaches well-connected people early, and they pass it to many others.</p>
+                <p><strong>Co-infection.</strong> One infection can open the door to another: if HIV makes a person \(\theta\) times more susceptible to TB, the two epidemics feed each other.</p>
+
+                <h4 style="color:#064e3b;">Week 12: policy</h4>
+                <p>The vaccination threshold \(p_c = (1 - 1/R_0)/e\) assumes random mixing. In a network, vaccinating the best-connected people first removes the "bridges" infection travels along, so far fewer doses are needed than with random vaccination.</p>
+
+                <h4 style="color:#064e3b;">Week 13: learning from data</h4>
+                <p><strong>Likelihood.</strong> For each candidate set of parameters, ask: <em>"if this were the truth, how surprising would the data we saw be?"</em> The maximum-likelihood estimate is the set that makes the data least surprising.</p>
+                <p><strong>Overdispersion.</strong> A Poisson model assumes counts with mean 100 wobble by about \(\pm 10\) (standard deviation \(\sqrt{100}\)). Real surveillance counts jump around much more, because of clusters and batch reporting: with \(k = 10\), the standard deviation is about 33. Fitting Poisson to such data gives intervals that are far too narrow.</p>
+                <p><strong>Bayesian inference.</strong> Start with what you believed before (the prior), let the data update it, and end with the posterior. <em>Like a weather forecast: tomorrow's forecast starts from today's and is revised as new readings come in.</em></p>
+                <p><strong>MCMC.</strong> <em>Picture a walker exploring a hill in thick fog.</em> At each step they try a nearby spot: they always move if it is higher, and sometimes move even if it is lower. Over a long walk, the time they spend in each area is proportional to its height, so their footprints map out the posterior. Diagnostics check that the walk has explored the whole hill: several walkers starting in different places should end up mixing together (R-hat close to 1).</p>
+
+                <p><strong>Common mistakes.</strong> (1) "The average number of contacts sets the threshold": no, the variance does too. (2) "Random vaccination is as good as targeted": not in a network with hubs. (3) "Poisson is fine for case counts": with overdispersed data it makes you overconfident. (4) "MCMC accepts only better proposals": then it would just climb to the top and never map the uncertainty. (5) Two different \(\theta\)s on this page: the co-infection multiplier, and the general parameter vector in \(L(\theta)\). Read from context which one is meant.</p>
+            </div>
+        </details>
     </section>
 
     <!-- TAB 2: INTERACTIVE MODELS -->
