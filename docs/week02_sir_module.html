@@ -169,6 +169,24 @@
                     <div class="text-center text-lg font-bold mb-4">$$1 - z = e^{-R_0 z} \qquad (\text{exact: } \ln(s_0/s_\infty) = R_0(1 - s_\infty))$$</div>
                     <p>The epidemic <strong>overshoots</strong> the herd immunity threshold: $z &gt; 1 - 1/R_0$ for every $R_0 &gt; 1$. At the peak many people are still infectious, and they keep infecting others while $R_e &lt; 1$. With $R_0 = 2.5$, 60% immunity stops growth, but 89% end up infected.</p>
 
+                    <details class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-6">
+                        <summary class="cursor-pointer font-bold text-emerald-900">In plain words: peak, herd immunity and final size</summary>
+                        <div class="mt-4">
+                            <p><strong>One idea explains all three:</strong> each infectious person infects $R_0 \times$ (fraction still susceptible) others. As people are infected and recover, fewer susceptibles are left, so each case passes the infection on to fewer people. With $R_0 = 2.5$:</p>
+                            <table>
+                                <tr><th>Still susceptible</th><th>Each case infects ($R_e = 2.5\,s$)</th><th>The epidemic…</th></tr>
+                                <tr><td>100%</td><td>2.5</td><td>grows fast</td></tr>
+                                <tr><td>60%</td><td>1.5</td><td>still grows</td></tr>
+                                <tr><td><strong>40%</strong></td><td><strong>1.0</strong></td><td><strong>stops growing: the peak</strong></td></tr>
+                                <tr><td>20%</td><td>0.5</td><td>shrinks</td></tr>
+                            </table>
+                            <p><strong>The peak.</strong> The epidemic grows while each case infects more than one person and peaks when each infects exactly one ($R_e = 1$). For $R_0 = 2.5$ that is when $1/2.5 = 40\%$ are still susceptible; about 23% are infectious at that moment. <em>Like a fire: once enough wood has burnt, each flame lights fewer than one new flame, even though unburnt wood remains.</em></p>
+                            <p><strong>Herd immunity.</strong> The threshold $1 - 1/R_0 = 60\%$ is the share that must be immune for a case to infect fewer than one person. If 60% are immune <em>before</em> the disease arrives (vaccination), the epidemic never takes off. If immunity comes from the epidemic itself, reaching 60% is just the peak: growth stops, but the epidemic does not.</p>
+                            <p><strong>Final size and overshoot.</strong> At the peak, 23% of people are still infectious. Each now infects fewer than one person, but together they still cause a long tail of cases, so another 29% are infected after the peak: 89% in all, well above the 60% threshold. <em>Like a car braking at speed: the brakes go on at the peak, but it travels a long way before it stops.</em></p>
+                            <p class="mb-0"><strong>Common mistakes.</strong> (1) "It ends because everyone was infected": no, 11% never are; infectious people run out of susceptibles to meet. (2) "Herd immunity means it is over": no, it means it has stopped <em>growing</em>. (3) "Low $R_0$ means a small epidemic": with $R_0 = 1.2$ the curve looks flat, but 32% are eventually infected.</p>
+                        </div>
+                    </details>
+
                     <h2>6. Interventions</h2>
                     <ul class="space-y-3 mt-4">
                         <li class="flex gap-3"><span class="text-blue-500 font-bold">•</span><span><strong>Lower $\beta$</strong> (distancing, masks): reduces $R_e$ while the measure is in place.</span></li>
