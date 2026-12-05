@@ -158,6 +158,23 @@
                     <h2>5. Final Size and What Peaks When</h2>
                     <p>Since $ds/dr = -R_0 s$ exactly as in SIR, the final size still solves $1 - z = e^{-R_0 z}$: latency changes <em>when</em> people are infected, not <em>how many</em>. Also, $\frac{d}{dt}(e + i) = \gamma i(R_0 s - 1)$, so the <strong>total infected</strong> $e + i$ peaks at $s = 1/R_0$, while the infectious class $I$ peaks later, when $\sigma E = \gamma I$.</p>
 
+                    <details class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-6">
+                        <summary class="cursor-pointer font-bold text-emerald-900">In plain words: what latency changes, and what it doesn't</summary>
+                        <div class="mt-4">
+                            <p><strong>One idea explains it all:</strong> the $E$ compartment is a <em>waiting room</em>. Newly infected people sit there before they can infect anyone. Once they leave it, they behave exactly as in SIR: they transmit at rate $\beta$ for about $1/\gamma$ days, so each case still infects $R_0 = \beta/\gamma$ others. The waiting room makes each generation of cases take longer; it does not change how many people each case infects.</p>
+                            <table>
+                                <tr><th>Same $R_0 = 5$; latency…</th><th>Effect</th></tr>
+                                <tr><td>Speed of growth</td><td><strong>Slower</strong>: doubling every 1.7 days with no latency, every 4.1 days with 5-day latency</td></tr>
+                                <tr><td>Peak</td><td><strong>Lower and later</strong>: 48% on day 15 → 31% on day 38</td></tr>
+                                <tr><td>Final size</td><td><strong>Unchanged</strong>: 99.3% either way</td></tr>
+                            </table>
+                            <p><em>Like guests arriving at a party through a slow door: the same number get in eventually, but the room fills more gradually and is never as crowded at one moment.</em></p>
+                            <p><strong>Why ignoring latency underestimates $R_0$.</strong> Suppose cases double every 4 days ($r = 0.17$). If each generation takes longer (waiting room + infectious period), then to grow that fast each case must infect <em>more</em> people per generation. SIR, which has no waiting room, reads this growth as $R_0 = 2.7$; SEIR with a 5-day latent period reads it as $R_0 = 5$. Using the wrong model at the fitting stage makes the disease look easier to control than it is.</p>
+                            <p><strong>Latency hides the epidemic.</strong> At any moment, many infected people are in $E$: not yet infectious, often not yet sick, and invisible in case counts. By the time cases look alarming, the next wave of infections has already happened. That is why cutting $\beta$ late (day 30 with $R_0 = 5$) barely changes the final size, and why <strong>quarantining contacts</strong> (emptying the waiting room before people transmit) works best when latency is long.</p>
+                            <p class="mb-0"><strong>Common mistakes.</strong> (1) "Exposed means infected without symptoms": no, $E$ means not yet <em>infectious</em>; pre-symptomatic people can already be in $I$. (2) "Latency lowers $R_0$": no, $\sigma$ does not appear in $R_0 = \beta/\gamma$ (apart from the small survival factor). (3) "A longer latent period means a smaller epidemic": no, the same share is infected, just more slowly. (4) "Latent and incubation periods are the same": latent ends when you can transmit; incubation ends when you have symptoms.</p>
+                        </div>
+                    </details>
+
                     <h2>6. Beyond Exponential Latency</h2>
                     <p>Split $E$ into $k$ stages, each left at rate $k\sigma$ (the <strong>linear chain trick</strong>): the latent period becomes Erlang with mean $1/\sigma$ and CV $1/\sqrt{k}$. Growth then solves $(1 + r/(k\sigma))^k(1 + r/\gamma) = R_0$. A <strong>less variable</strong> latent period means <strong>slower</strong> growth at fixed $R_0$ (Jensen's inequality), with the same final size.</p>
 
